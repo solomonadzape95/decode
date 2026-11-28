@@ -1,0 +1,128 @@
+/* ==========================================================================
+   Avatar styles and the Settings style picker.
+
+   styles.css keeps the shared geometry, paper disc, and ring. This file adds
+   the circular crop, a light colour treatment, the per-person accent ring, and
+   the picker tiles.
+   ========================================================================== */
+
+.avatar {
+  border-radius: 50%;
+}
+
+/* Keep the coloured DiceBear sets in colour; only nudge them toward the page. */
+.avatar img {
+  filter: saturate(1.04) contrast(1.02);
+}
+
+.avatar[data-avatar-style="dither"] img {
+  filter: none;
+}
+
+.avatar[data-avatar-style="pixel-art"] img {
+  image-rendering: pixelated;
+}
+
+/* Person colour cue. Drawn over the image so it survives the stack borders. */
+.avatar[data-avatar-accent]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--avatar-accent);
+  pointer-events: none;
+}
+
+.avatar.is-ringed {
+  border-color: var(--decode-white);
+  outline: 1px solid var(--decode-white);
+}
+
+/* Settings / AVATARS ------------------------------------------------------ */
+
+.avatar-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1px;
+  border: var(--rule);
+  background: var(--decode-black);
+}
+
+.avatar-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 0;
+  background: var(--decode-black);
+  box-shadow: inset 0 0 0 1px var(--decode-line);
+  color: var(--decode-gray);
+  text-align: left;
+  transition: background-color 120ms linear, color 120ms linear;
+}
+
+.avatar-option:hover {
+  background: var(--decode-surface);
+  color: var(--decode-white);
+}
+
+.avatar-option.is-selected {
+  background: var(--decode-surface);
+  color: var(--decode-white);
+  box-shadow: inset 0 0 0 1px var(--decode-white);
+}
+
+.avatar-option-previews {
+  display: flex;
+  align-items: center;
+  padding-left: 5px;
+}
+
+.avatar-option-previews .avatar {
+  margin-left: -5px;
+  border-color: var(--decode-surface);
+}
+
+.avatar-option-previews .avatar:first-child {
+  margin-left: 0;
+}
+
+.avatar-option.is-selected .avatar-option-previews .avatar {
+  border-color: var(--decode-line-strong);
+}
+
+.avatar-option-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.avatar-option-copy strong {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.35;
+}
+
+.avatar-option-copy em {
+  color: var(--decode-faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-style: normal;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+}
+
+.avatar-option.is-selected .avatar-option-copy em {
+  color: var(--decode-gray);
+}
+
+@media (max-width: 460px) {
+  .avatar-options {
+    grid-template-columns: 1fr;
+  }
+}
