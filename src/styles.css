@@ -1286,7 +1286,7 @@ summary:focus-visible,
 }
 
 .settings-list {
-  border-top: var(--rule-strong);
+  border-top: 0;
 }
 
 .settings-section {
