@@ -1,0 +1,509 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-labelledby="deckTitle deckDesc">
+  <title id="deckTitle">Night photograph of a wet cabin deck and glass back door</title>
+  <desc id="deckDesc">A low-light phone photograph of a remote cabin deck after rain. A faint human reflection stands in the right pane of the back-door glass. A timestamp reads 11:40 PM.</desc>
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1818"/>
+      <stop offset=".5" stop-color="#071110"/>
+      <stop offset="1" stop-color="#030908"/>
+    </linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14231f"/>
+      <stop offset=".45" stop-color="#1a2c27"/>
+      <stop offset=".8" stop-color="#101d19"/>
+      <stop offset="1" stop-color="#0a1310"/>
+    </linearGradient>
+    <linearGradient id="frame" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3a5048"/>
+      <stop offset=".16" stop-color="#1a2925"/>
+      <stop offset=".7" stop-color="#0e1714"/>
+      <stop offset="1" stop-color="#050b09"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a4641"/>
+      <stop offset=".32" stop-color="#233d38"/>
+      <stop offset=".68" stop-color="#162b27"/>
+      <stop offset="1" stop-color="#0a1513"/>
+    </linearGradient>
+    <linearGradient id="glassSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c0ded1" stop-opacity=".2"/>
+      <stop offset=".42" stop-color="#8fb5a6" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#4e776a" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="deck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2d3b34"/>
+      <stop offset=".17" stop-color="#17221d"/>
+      <stop offset=".6" stop-color="#0c1410"/>
+      <stop offset="1" stop-color="#050907"/>
+    </linearGradient>
+    <linearGradient id="doorReflection" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a5d2c0" stop-opacity=".5"/>
+      <stop offset=".35" stop-color="#619485" stop-opacity=".22"/>
+      <stop offset=".8" stop-color="#315a4d" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#223f36" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="glassStreak" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9f0e6" stop-opacity=".16"/>
+      <stop offset=".5" stop-color="#b2d4c6" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="wetSheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfe2d4" stop-opacity=".22"/>
+      <stop offset=".28" stop-color="#8bb5a5" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#d3e9df" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="coldSpill" cx=".24" cy=".12" r=".85">
+      <stop offset="0" stop-color="#b4ddcb" stop-opacity=".22"/>
+      <stop offset=".42" stop-color="#6c9c8b" stop-opacity=".09"/>
+      <stop offset="1" stop-color="#12221d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lampGlow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#d3f0e1" stop-opacity=".55"/>
+      <stop offset=".3" stop-color="#8fb9a9" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#558576" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx=".5" cy=".43" r=".76">
+      <stop offset=".48" stop-color="#000000" stop-opacity="0"/>
+      <stop offset=".76" stop-color="#000000" stop-opacity=".2"/>
+      <stop offset=".93" stop-color="#010403" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#000000" stop-opacity=".74"/>
+    </radialGradient>
+    <linearGradient id="figureFade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".62" stop-color="#ffffff" stop-opacity=".92"/>
+      <stop offset=".86" stop-color="#ffffff" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity=".12"/>
+    </linearGradient>
+    <mask id="figureMask">
+      <rect x="790" y="130" width="150" height="466" fill="url(#figureFade)"/>
+    </mask>
+    <filter id="blurSoft" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation=".55"/>
+    </filter>
+    <filter id="blur1" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="1.2"/>
+    </filter>
+    <filter id="blur3" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+    <filter id="blur7" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+    <filter id="blur14" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="noise" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <pattern id="siding" width="54" height="620" patternUnits="userSpaceOnUse">
+      <path d="M1 0v620" stroke="#547064" stroke-opacity=".26" stroke-width="1.4"/>
+      <path d="M52 0v620" stroke="#010403" stroke-opacity=".72" stroke-width="2.6"/>
+      <path d="M12 0v620M26 0v620M41 0v620" stroke="#000000" stroke-opacity=".1" stroke-width=".7"/>
+    </pattern>
+    <pattern id="grainWood" width="160" height="620" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#93a89d" stroke-opacity=".05" stroke-width="1">
+        <path d="M18 0c5 90-3 180 2 268s-4 176 1 352"/>
+        <path d="M61 0c-4 80 5 147 1 228s4 196-2 392"/>
+        <path d="M107 0c6 102-3 166 3 255s-5 190 0 365"/>
+        <path d="M143 0c-5 111 2 198-3 279s3 176-1 341"/>
+      </g>
+    </pattern>
+    <clipPath id="glassClip">
+      <rect x="620" y="130" width="320" height="466" rx="2"/>
+    </clipPath>
+    <clipPath id="rightPane">
+      <rect x="790" y="130" width="150" height="466"/>
+    </clipPath>
+    <clipPath id="deckClip">
+      <rect x="0" y="598" width="1200" height="202"/>
+    </clipPath>
+    <clipPath id="windowClip">
+      <rect x="137" y="250" width="296" height="224" rx="2"/>
+    </clipPath>
+  </defs>
+
+  <!-- base night -->
+  <rect width="1200" height="800" fill="url(#night)"/>
+
+  <!-- porch roof and shadow line -->
+  <rect y="0" width="1200" height="98" fill="#030807"/>
+  <path d="M0 82h1200v22H0z" fill="#08100e"/>
+  <path d="M0 82h1200" stroke="#6d8d7f" stroke-opacity=".22" stroke-width="1.5"/>
+  <path d="M0 104h1200" stroke="#000" stroke-opacity=".85" stroke-width="5"/>
+  <path d="M0 118h1200" stroke="#3d554c" stroke-opacity=".08" stroke-width="10"/>
+
+  <!-- exterior wall -->
+  <rect y="104" width="1200" height="502" fill="url(#wall)"/>
+  <rect y="104" width="1200" height="502" fill="url(#siding)"/>
+  <rect y="104" width="1200" height="502" fill="url(#grainWood)"/>
+  <ellipse cx="240" cy="260" rx="500" ry="380" fill="url(#coldSpill)"/>
+  <ellipse cx="930" cy="280" rx="270" ry="290" fill="#000" opacity=".14"/>
+  <path d="M0 596h1200v10H0z" fill="#020605"/>
+  <path d="M0 596h1200" stroke="#719489" stroke-opacity=".22" stroke-width="1.5"/>
+
+  <!-- damp streaks and water damage on the siding -->
+  <g fill="#020706" filter="url(#blur7)" opacity=".46">
+    <path d="M531 104h28l-10 228-9 264h-19l5-292z"/>
+    <path d="M1006 112h23l9 250-12 234h-24l3-270z"/>
+    <ellipse cx="605" cy="555" rx="37" ry="12"/>
+    <ellipse cx="472" cy="580" rx="74" ry="16"/>
+  </g>
+  <g fill="#c5dfd3" opacity=".035" filter="url(#blur3)">
+    <path d="M533 104h9l-7 492h-5z"/>
+    <path d="M1008 112h7l-5 484h-5z"/>
+  </g>
+  <g filter="url(#blur14)">
+    <ellipse cx="882" cy="430" rx="270" ry="210" fill="#000" opacity=".16"/>
+    <ellipse cx="342" cy="355" rx="230" ry="200" fill="#c5e1d5" opacity=".035"/>
+    <ellipse cx="1108" cy="330" rx="160" ry="210" fill="#000" opacity=".18"/>
+  </g>
+  <g fill="#020706" opacity=".35" filter="url(#blur1)">
+    <ellipse cx="489" cy="214" rx="4" ry="8"/>
+    <ellipse cx="1064" cy="452" rx="5" ry="10"/>
+    <ellipse cx="543" cy="485" rx="3" ry="6"/>
+  </g>
+
+  <!-- structural porch posts -->
+  <g>
+    <path d="M558 104h16v500h-16z" fill="#000" opacity=".22" filter="url(#blur7)"/>
+    <path d="M512 104h44v500h-44z" fill="#0a1310"/>
+    <path d="M512 104h7v500h-7z" fill="#67877a" opacity=".16"/>
+    <path d="M548 104h8v500h-8z" fill="#000" opacity=".5"/>
+    <path d="M520 104v500M532 104v500" stroke="#000" stroke-opacity=".16" stroke-width="1"/>
+    <path d="M515 128c12 22 8 67 11 122s-4 109-2 168 2 126 0 186" fill="none" stroke="#8baa9d" stroke-opacity=".06" stroke-width="1.4"/>
+    <path d="M508 596h52v10h-52z" fill="#020605"/>
+    <path d="M508 596h52" stroke="#7e9f91" stroke-opacity=".2" stroke-width="1.5"/>
+  </g>
+  <g>
+    <path d="M1152 104h18v500h-18z" fill="#000" opacity=".25" filter="url(#blur7)"/>
+    <path d="M1108 104h44v500h-44z" fill="#08100e"/>
+    <path d="M1108 104h6v500h-6z" fill="#5d7d70" opacity=".13"/>
+    <path d="M1144 104h8v500h-8z" fill="#000" opacity=".56"/>
+    <path d="M1104 596h52v10h-52z" fill="#020605"/>
+  </g>
+
+  <!-- dark window, left -->
+  <g>
+    <rect x="113" y="234" width="344" height="260" fill="#040a09" opacity=".65" filter="url(#blur3)"/>
+    <rect x="117" y="237" width="332" height="252" fill="#050b0a" stroke="#263a33" stroke-width="3"/>
+    <rect x="129" y="249" width="308" height="228" fill="url(#glass)" opacity=".72"/>
+    <g clip-path="url(#windowClip)" filter="url(#blurSoft)">
+      <rect x="137" y="250" width="296" height="224" fill="#091718"/>
+      <path d="M137 250h296v224H137z" fill="url(#glass)" opacity=".32"/>
+      <path d="M112 460L348 250h92L208 474z" fill="url(#glassStreak)" opacity=".55"/>
+      <path d="M333 474L505 299v77L383 474z" fill="#9ec3b4" opacity=".035"/>
+      <ellipse cx="398" cy="298" rx="58" ry="37" fill="#b3d7c8" opacity=".06" filter="url(#blur14)"/>
+      <g fill="#05100e" opacity=".5" filter="url(#blur7)">
+        <path d="M343 250h24c-7 52-4 117 1 172l9 52h-42l4-98c2-44 2-87 4-126z"/>
+        <path d="M389 250h17c-2 64 1 137 9 224h-28c-5-84-4-160 2-224z"/>
+        <path d="M238 250h15c-4 55-1 114 6 174l8 50h-32l-3-98c-1-45 2-88 6-126z"/>
+        <path d="M137 250h38c6 24 9 63 6 104l-8 120h-36z"/>
+        <path d="M407 250h26v224h-30z"/>
+      </g>
+      <ellipse cx="416" cy="272" rx="58" ry="48" fill="#091514" opacity=".55" filter="url(#blur14)"/>
+      <path d="M137 446h296" stroke="#a5c7b9" stroke-opacity=".035" stroke-width="14" filter="url(#blur3)"/>
+      <path d="M137 458h296" stroke="#a5c7b9" stroke-opacity=".05" stroke-width="2" filter="url(#blur1)"/>
+      <path d="M137 469h296" stroke="#a5c7b9" stroke-opacity=".035" stroke-width="1.5" filter="url(#blur1)"/>
+      <path d="M137 250h296" stroke="#b8d4c8" stroke-opacity=".08" stroke-width="2"/>
+      <path d="M137 460c68-10 133-5 188 2s77 7 108 3v9H137z" fill="#b0d0c3" opacity=".03" filter="url(#blur3)"/>
+      <circle cx="402" cy="391" r="2.4" fill="#7fd2ad" opacity=".55"/>
+    </g>
+    <path d="M285 249v228" stroke="#2a4038" stroke-width="4"/>
+    <path d="M286 249v228" stroke="#8bada0" stroke-opacity=".09" stroke-width="1"/>
+    <rect x="117" y="237" width="332" height="252" fill="none" stroke="#3e574d" stroke-opacity=".48" stroke-width="2"/>
+    <path d="M117 486h332v10H117z" fill="#15241f"/>
+    <path d="M117 486h332" stroke="#a9c7ba" stroke-opacity=".14" stroke-width="1.5"/>
+  </g>
+
+  <!-- bench under window -->
+  <g filter="url(#blurSoft)">
+    <ellipse cx="283" cy="592" rx="140" ry="14" fill="#000" opacity=".4" filter="url(#blur7)"/>
+    <path d="M151 527c0-4 3-7 7-7h251c4 0 7 3 7 7v9c0 4-3 7-7 7H158c-4 0-7-3-7-7z" fill="#101915"/>
+    <path d="M169 518c0-3 2-5 5-5h215c3 0 5 2 5 5v11H169z" fill="#1b2820"/>
+    <path d="M169 518c22-4 89-5 145-2l80 4v4c-78 3-164 3-225 0z" fill="#304239" opacity=".55"/>
+    <path d="M169 528h225" stroke="#a7c6b8" stroke-opacity=".16" stroke-width="1.2"/>
+    <path d="M158 543h258v7c0 3-2 5-5 5H163c-3 0-5-2-5-5z" fill="#0a110e"/>
+    <path d="M176 555h11v40h-11zM382 555h11v40h-11z" fill="#080f0c"/>
+    <path d="M213 563h12v25h-12zM354 563h12v25h-12z" fill="#060c0a" opacity=".8"/>
+    <path d="M177 555h4v40h-4zM383 555h4v40h-4z" fill="#6a887b" opacity=".12"/>
+    <path d="M151 536h258" stroke="#89a99c" stroke-opacity=".12" stroke-width="1"/>
+    <!-- folded blanket -->
+    <path d="M176 516c18-7 46-10 73-8 8 1 14 5 15 9v15c-23 6-53 6-87 1z" fill="#16211c"/>
+    <path d="M183 516c20-5 44-6 64-3" fill="none" stroke="#708e81" stroke-opacity=".14" stroke-width="1.5"/>
+    <path d="M201 511c1 9 0 16-2 23M232 510c1 10 0 17-1 24" stroke="#050b09" stroke-opacity=".4" stroke-width="1"/>
+    <!-- mug -->
+    <g>
+      <path d="M356 509h15v4h-15z" fill="#0a1210"/>
+      <path d="M357 513h13l-2 12c-1 3-3 4-5 4s-4-1-4-4z" fill="#1b2822"/>
+      <path d="M358 513c3-2 7-2 10 0" fill="none" stroke="#b7d3c7" stroke-opacity=".22" stroke-width="1.2"/>
+      <path d="M371 516c4 0 5 5 1 7" fill="none" stroke="#0a1210" stroke-width="2"/>
+    </g>
+  </g>
+
+  <!-- glass back door -->
+  <g>
+    <rect x="594" y="106" width="370" height="508" rx="3" fill="#040a08" opacity=".9"/>
+    <rect x="602" y="114" width="354" height="492" rx="2" fill="url(#frame)"/>
+    <rect x="620" y="130" width="320" height="466" fill="url(#glass)"/>
+    <rect x="620" y="130" width="320" height="466" fill="url(#glassSky)"/>
+
+    <!-- room beyond the glass, out of focus -->
+    <g clip-path="url(#glassClip)">
+      <rect x="620" y="130" width="320" height="466" fill="#0d1c1a" opacity=".5"/>
+      <path d="M620 130h94c10 74 11 165 3 257l-12 209h-85z" fill="#06100f" opacity=".5" filter="url(#blur14)"/>
+      <path d="M862 130h78v466h-52l-12-272z" fill="#081412" opacity=".42" filter="url(#blur14)"/>
+      <path d="M620 402h320v10H620z" fill="#7fa998" opacity=".06" filter="url(#blur3)"/>
+      <path d="M620 468h320v22H620z" fill="#416a5c" opacity=".06" filter="url(#blur3)"/>
+      <ellipse cx="902" cy="504" rx="14" ry="3" fill="#a8d8bf" opacity=".4" filter="url(#blur3)"/>
+      <ellipse cx="665" cy="372" rx="72" ry="120" fill="#3f685b" opacity=".08" filter="url(#blur14)"/>
+    </g>
+
+    <!-- reflected night behind the camera -->
+    <g clip-path="url(#glassClip)">
+      <path d="M583 565L846 130h75L659 596z" fill="url(#glassStreak)"/>
+      <path d="M739 596L911 130h18L757 596z" fill="#d8efe5" opacity=".04"/>
+      <path d="M883 596L1010 292v91L923 596z" fill="#d8efe5" opacity=".028"/>
+      <path d="M625 130h310v44L625 320z" fill="#8bb2a2" opacity=".045"/>
+      <ellipse cx="876" cy="172" rx="76" ry="34" fill="#b4d6c7" opacity=".055" filter="url(#blur14)"/>
+
+      <!-- reflected deck rail -->
+      <g stroke="#a9c9bc" fill="none" filter="url(#blur1)">
+        <path d="M620 497L940 482" stroke-opacity=".14" stroke-width="5"/>
+        <path d="M620 511L940 497" stroke-opacity=".09" stroke-width="2"/>
+        <path d="M620 543L940 531" stroke-opacity=".07" stroke-width="2"/>
+        <path d="M650 492v50M701 490v49M753 488v48M805 486v47M857 484v46M909 483v45" stroke-opacity=".055" stroke-width="4"/>
+      </g>
+
+      <!-- reflected figure: dark coat, cold rim, lost toward the bottom -->
+      <g mask="url(#figureMask)">
+        <g fill="#06100d" opacity=".78" filter="url(#blur1)">
+          <ellipse cx="863" cy="244" rx="15.5" ry="19.5"/>
+          <path d="M854 260h19v18h-19z"/>
+          <path d="M849 278c7-5 26-6 33-1 8 5 12 19 13 35l2 49c0 18-3 36-7 51l-7 29h-11l-4-82-2-34-2 34-4 82h-11l-8-29c-4-15-8-33-8-51l3-49c1-16 5-30 14-35z"/>
+          <path d="M844 283c-7 7-10 21-11 39l-1 56 10 33h6l2-54 3-60zM881 283c7 7 10 21 11 39l1 56-10 34h-6l-2-55-4-60z"/>
+          <path d="M851 459h11l-2 84h-11zM866 459h11l1 84h-11z"/>
+        </g>
+        <g fill="none" stroke="#c4ded3" stroke-opacity=".32" stroke-width="2.2" filter="url(#blur1)">
+          <path d="M851 231c-6 7-7 17-4 26"/>
+          <path d="M846 285c-7 11-9 29-9 49"/>
+          <path d="M838 354c-1 27 1 53 4 79"/>
+          <path d="M848 455c-2 25-2 50 0 76"/>
+        </g>
+        <path d="M845 289c8-7 20-10 31-7" fill="none" stroke="#b8d5c8" stroke-opacity=".12" stroke-width="3" filter="url(#blur1)"/>
+      </g>
+
+      <!-- glass veils over the reflection -->
+      <path d="M620 521h320" stroke="#d8efe5" stroke-opacity=".055" stroke-width="12"/>
+      <path d="M620 559h320" stroke="#d8efe5" stroke-opacity=".035" stroke-width="18"/>
+      <path d="M790 130v466" stroke="#d8efe5" stroke-opacity=".025" stroke-width="2"/>
+      <path d="M780 596L890 130h18L798 596z" fill="#d8efe5" opacity=".025"/>
+      <rect x="620" y="500" width="320" height="96" fill="#69968a" opacity=".055" filter="url(#blur14)"/>
+    </g>
+
+    <!-- door stiles, glazing bar, hardware -->
+    <path d="M620 130h11v466h-11z" fill="#050b09" opacity=".9"/>
+    <path d="M782 130h11v466h-11z" fill="#050b09" opacity=".92"/>
+    <path d="M929 130h11v466h-11z" fill="#030806" opacity=".9"/>
+    <path d="M623 130v466M788 130v466M934 130v466" stroke="#8aa99b" stroke-opacity=".16" stroke-width="1"/>
+    <path d="M782 130h11v466h-11z" fill="#0c1613"/>
+    <path d="M785 130v466" stroke="#6d8c7f" stroke-opacity=".22" stroke-width="1"/>
+    <path d="M620 130h320v10H620zM620 586h320v10H620z" fill="#0b1411" opacity=".85"/>
+    <path d="M625 132h310" stroke="#b4d1c4" stroke-opacity=".14" stroke-width="1"/>
+    <path d="M625 592h310" stroke="#b4d1c4" stroke-opacity=".08" stroke-width="1"/>
+
+    <rect x="795" y="353" width="6" height="60" rx="3" fill="#6f8c80" opacity=".48"/>
+    <rect x="795" y="353" width="2" height="60" rx="1" fill="#d7e9df" opacity=".36"/>
+    <circle cx="802" cy="437" r="3.2" fill="#79d3ae" opacity=".9"/>
+    <circle cx="802" cy="437" r="8" fill="#6dcaa4" opacity=".15" filter="url(#blur3)"/>
+
+    <!-- condensation and fingerprints on the glass -->
+    <g clip-path="url(#glassClip)">
+      <g fill="#d8ece2" opacity=".055" filter="url(#blur1)">
+        <ellipse cx="651" cy="552" rx="9" ry="6"/>
+        <ellipse cx="663" cy="566" rx="5" ry="3.5"/>
+        <ellipse cx="634" cy="574" rx="7" ry="4"/>
+        <ellipse cx="911" cy="572" rx="8" ry="5"/>
+        <ellipse cx="924" cy="558" rx="4" ry="3"/>
+        <ellipse cx="899" cy="583" rx="5" ry="3"/>
+      </g>
+      <g fill="none" stroke="#e1f1e9" stroke-opacity=".1" stroke-width="1" filter="url(#blur1)">
+        <path d="M645 547c3-3 7-3 10 0"/>
+        <path d="M657 562c2-2 5-2 7 0"/>
+        <path d="M906 566c3-2 6-2 8 1"/>
+      </g>
+      <path d="M620 548c110 15 217 14 320 0v48H620z" fill="#a5c9ba" opacity=".025" filter="url(#blur14)"/>
+    </g>
+
+    <!-- casing -->
+    <path d="M594 106h370v18H594z" fill="#0a1210"/>
+    <path d="M594 106h370v5H594z" fill="#516f62" opacity=".35"/>
+    <path d="M594 106h16v508h-16z" fill="#0a1210"/>
+    <path d="M948 106h16v508h-16z" fill="#060d0b"/>
+    <path d="M608 106h2v508h-2z" fill="#8aa99b" opacity=".18"/>
+    <path d="M950 110h2v500h-2z" fill="#8aa99b" opacity=".08"/>
+    <rect x="596" y="106" width="366" height="508" fill="none" stroke="#4b675b" stroke-opacity=".34" stroke-width="2"/>
+    <path d="M604 606h350v12H604z" fill="#030807"/>
+    <path d="M604 606h350" stroke="#8aafa0" stroke-opacity=".26" stroke-width="1.5"/>
+    <path d="M604 600h350" stroke="#000" stroke-opacity=".65" stroke-width="7"/>
+  </g>
+
+  <!-- cold wall lamp above the door -->
+  <g>
+    <ellipse cx="779" cy="90" rx="210" ry="150" fill="url(#lampGlow)" opacity=".65"/>
+    <path d="M770 65h18v18h-18z" fill="#050a08"/>
+    <path d="M774 82h10" stroke="#d2eee0" stroke-opacity=".8" stroke-width="3"/>
+    <ellipse cx="779" cy="87" rx="13" ry="3.5" fill="#d0ebdd" opacity=".4" filter="url(#blur3)"/>
+    <path d="M779 94v12" stroke="#a8cbbd" stroke-opacity=".22" stroke-width="1"/>
+    <path d="M650 118L779 90l129 28v22L779 116 650 140z" fill="#b4ddca" opacity=".025" filter="url(#blur7)"/>
+  </g>
+
+  <!-- deck -->
+  <g>
+    <rect y="598" width="1200" height="202" fill="url(#deck)"/>
+    <g clip-path="url(#deckClip)">
+      <!-- perspective boards -->
+      <g fill="#0e1612">
+        <path d="M800 598L-700 800H-430L800 598Z"/>
+        <path d="M800 598L-160 800H110L800 598Z"/>
+        <path d="M800 598L360 800H590L800 598Z"/>
+        <path d="M800 598L810 800H1040L800 598Z"/>
+        <path d="M800 598L1280 800H1560L800 598Z"/>
+      </g>
+      <g fill="#151d18" opacity=".85">
+        <path d="M800 598L-430 800H-160L800 598Z"/>
+        <path d="M800 598L110 800H360L800 598Z"/>
+        <path d="M800 598L590 800H810L800 598Z"/>
+        <path d="M800 598L1040 800H1280L800 598Z"/>
+        <path d="M800 598L1560 800H1900L800 598Z"/>
+      </g>
+
+      <!-- damp grain, following the boards -->
+      <g fill="none" stroke="#b1cec1" stroke-opacity=".055" stroke-width="1.2">
+        <path d="M800 598L-660 800M800 598L-560 800M800 598L-300 800M800 598L-240 800M800 598L-40 800M800 598L40 800M800 598L240 800M800 598L330 800M800 598L460 800M800 598L530 800M800 598L660 800M800 598L730 800M800 598L890 800M800 598L960 800M800 598L1110 800M800 598L1190 800M800 598L1350 800M800 598L1450 800M800 598L1640 800M800 598L1780 800"/>
+      </g>
+      <g fill="none" stroke="#010302" stroke-width="1.6" opacity=".9">
+        <path d="M800 598L-700 800M800 598L-430 800M800 598L-160 800M800 598L110 800M800 598L360 800M800 598L590 800M800 598L810 800M800 598L1040 800M800 598L1280 800M800 598L1560 800M800 598L1900 800"/>
+      </g>
+      <g fill="none" stroke="#90b3a5" stroke-opacity=".11" stroke-width="1">
+        <path d="M800 598L-430 800M800 598L110 800M800 598L590 800M800 598L1040 800M800 598L1560 800"/>
+      </g>
+
+      <!-- staggered board ends, so the deck is not a grid -->
+      <g fill="none" stroke="#030806" stroke-opacity=".8" stroke-width="1.6">
+        <path d="M534 641h104M876 641h80M198 677h122M456 677h93M1040 678h108M72 721h122M628 722h144M974 722h72M290 773h151M752 773h168"/>
+      </g>
+      <g fill="none" stroke="#9ab9ac" stroke-opacity=".08" stroke-width="1">
+        <path d="M534 640h104M198 676h122M1040 677h108M72 720h122M628 721h144M290 772h151"/>
+      </g>
+
+      <!-- standing water and sheen -->
+      <g filter="url(#blur7)">
+        <ellipse cx="271" cy="713" rx="226" ry="30" fill="#030806" opacity=".62"/>
+        <ellipse cx="324" cy="719" rx="174" ry="21" fill="#020705" opacity=".5"/>
+        <ellipse cx="1043" cy="765" rx="175" ry="24" fill="#020705" opacity=".58"/>
+        <ellipse cx="989" cy="770" rx="117" ry="17" fill="#030806" opacity=".45"/>
+      </g>
+      <ellipse cx="271" cy="711" rx="198" ry="21" fill="#96c2b1" opacity=".07" filter="url(#blur3)"/>
+      <ellipse cx="271" cy="709" rx="132" ry="9" fill="#c2e1d4" opacity=".07" filter="url(#blur3)"/>
+      <ellipse cx="1043" cy="762" rx="120" ry="11" fill="#7da798" opacity=".08" filter="url(#blur3)"/>
+      <path d="M0 598h1200v28H0z" fill="url(#wetSheen)" opacity=".65"/>
+
+      <!-- the door, reflected in the wet boards -->
+      <path d="M651 598h281l241 202H438z" fill="url(#doorReflection)" filter="url(#blur7)" opacity=".8"/>
+      <g fill="#c4e4d5" opacity=".14" filter="url(#blur3)">
+        <path d="M649 600h9l-69 200h-35z"/>
+        <path d="M918 600h10l77 200h-37z"/>
+        <path d="M779 600h7l16 200h-33z"/>
+      </g>
+      <g fill="#7ba797" opacity=".09" filter="url(#blur3)">
+        <path d="M681 600h44l-65 200h-57z"/>
+        <path d="M872 600h44l72 200h-62z"/>
+      </g>
+      <path d="M615 600h67l-86 200h-88z" fill="#b4d9c9" opacity=".035" filter="url(#blur7)"/>
+      <path d="M946 600h55l99 200h-105z" fill="#a9cebf" opacity=".025" filter="url(#blur7)"/>
+      <path d="M380 800L905 598h48L485 800z" fill="#a6cebf" opacity=".035" filter="url(#blur7)"/>
+
+      <!-- mirrored panes, broken by the wet grain -->
+      <g filter="url(#blur3)">
+        <path d="M664 602h108l-25 137h-93z" fill="#a9d3c2" opacity=".07"/>
+        <path d="M805 602h106l51 137H844z" fill="#96c2b0" opacity=".06"/>
+        <path d="M776 602h12l7 139h-22z" fill="#08110e" opacity=".28"/>
+      </g>
+      <g fill="none" stroke="#07100c" opacity=".22">
+        <path d="M584 645h298M561 686h347M532 736h409"/>
+      </g>
+
+      <!-- wet highlights, splashes, beads -->
+      <g fill="none" stroke="#b6d8ca" stroke-linecap="round" filter="url(#blur1)">
+        <path d="M116 681l52-7" stroke-opacity=".13" stroke-width="2"/>
+        <path d="M345 744l67-8" stroke-opacity=".11" stroke-width="2"/>
+        <path d="M733 685l38-5" stroke-opacity=".1" stroke-width="1.5"/>
+        <path d="M1063 710l51-6" stroke-opacity=".09" stroke-width="2"/>
+        <path d="M870 650l22-3" stroke-opacity=".08" stroke-width="1.2"/>
+      </g>
+      <g fill="#c0dfd2" opacity=".12">
+        <ellipse cx="633" cy="637" rx="3" ry="1.1"/>
+        <ellipse cx="478" cy="690" rx="2.4" ry="1"/>
+        <ellipse cx="931" cy="665" rx="2.8" ry="1"/>
+        <ellipse cx="1092" cy="738" rx="3.6" ry="1.3"/>
+        <ellipse cx="183" cy="755" rx="2.6" ry="1"/>
+      </g>
+      <g fill="none" stroke="#9bc3b3" stroke-opacity=".12">
+        <ellipse cx="621" cy="734" rx="20" ry="4"/>
+        <ellipse cx="613" cy="731" rx="12" ry="2.4"/>
+      </g>
+    </g>
+
+    <!-- blurred foreground post, left edge -->
+    <g filter="url(#blur3)">
+      <path d="M-36 0h82v752h-82z" fill="#020605"/>
+      <path d="M43 0h9v752h-9z" fill="#7b9e8f" opacity=".18"/>
+      <path d="M-36 690h82v64h-82z" fill="#010403"/>
+    </g>
+  </g>
+
+  <!-- lens droplets and haze -->
+  <g filter="url(#blur1)">
+    <ellipse cx="1102" cy="145" rx="19" ry="13" fill="#a7c7ba" opacity=".05"/>
+    <ellipse cx="1102" cy="141" rx="8" ry="4.5" fill="#d8eee3" opacity=".07"/>
+    <ellipse cx="163" cy="706" rx="13" ry="19" fill="#89ada0" opacity=".045"/>
+    <ellipse cx="383" cy="128" rx="8" ry="14" fill="#9ebdaf" opacity=".04"/>
+    <ellipse cx="1163" cy="433" rx="15" ry="24" fill="#779b8d" opacity=".035"/>
+    <ellipse cx="333" cy="527" rx="5" ry="8" fill="#abc9bc" opacity=".04"/>
+  </g>
+
+  <!-- wind-driven rain catching the light -->
+  <g stroke="#b8dacc" stroke-linecap="round" opacity=".2">
+    <g stroke-width="1">
+      <path d="M116 42l-38 116" opacity=".4"/>
+      <path d="M215 8l-58 178" opacity=".25"/>
+      <path d="M390 36l-44 132" opacity=".2"/>
+      <path d="M542 18l-49 148" opacity=".18"/>
+      <path d="M1034 32l-41 126" opacity=".16"/>
+      <path d="M1132 10l-52 160" opacity=".23"/>
+      <path d="M1051 605l-34 104" opacity=".24"/>
+      <path d="M1148 640l-38 118" opacity=".17"/>
+    </g>
+    <g stroke-width="1.4">
+      <path d="M162 12l-47 146" opacity=".2"/>
+      <path d="M972 5l-44 138" opacity=".15"/>
+      <path d="M1112 620l-30 92" opacity=".18"/>
+    </g>
+  </g>
+
+  <!-- photographic light, falloff, grain -->
+  <ellipse cx="240" cy="120" rx="620" ry="510" fill="url(#coldSpill)" opacity=".55"/>
+  <ellipse cx="790" cy="586" rx="300" ry="170" fill="#9dcbb9" opacity=".07" filter="url(#blur14)"/>
+  <ellipse cx="779" cy="88" rx="220" ry="4" fill="#d7f0e4" opacity=".08" filter="url(#blur7)"/>
+  <rect width="1200" height="800" fill="url(#vignette)"/>
+  <rect width="1200" height="800" fill="#061310" opacity=".08"/>
+  <rect width="1200" height="800" filter="url(#noise)" opacity=".34" style="mix-blend-mode:soft-light"/>
+  <rect width="1200" height="800" filter="url(#noise)" opacity=".07" style="mix-blend-mode:overlay"/>
+
+  <!-- timestamp -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="24" letter-spacing="1.4">
+    <text x="1142" y="762" text-anchor="end" fill="#07100d" opacity=".55">11:40 PM</text>
+    <text x="1140" y="760" text-anchor="end" fill="#dfece6" opacity=".76">11:40 PM</text>
+  </g>
+</svg>
