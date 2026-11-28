@@ -1,0 +1,85 @@
+/*
+ * Signal Lost type tokens.
+ *
+ * Scale note: 10 / 12 / 14 / 16 / 20 / 28 / 40 / 56.
+ * - Serif is display-only: case titles, boot hero, modal titles, verdicts.
+ *   Use the true italic for the last word of the hero, case numbers, and
+ *   one-line asides. Keep it at 400; never faux-bold it.
+ * - Sans is the working voice: messenger copy, dossiers, forms, buttons.
+ * - Mono is evidence voice: timestamps, IDs, CSV rows, status labels. Labels
+ *   are uppercase at 10-12px with 0.08-0.16em tracking.
+ * - Body copy sits at 14-16px. Nothing a player must read goes below 10px.
+ * - Display leading is 1.02-1.08; body leading is 1.5-1.65.
+ */
+
+:root {
+  --font-display: "Instrument Serif", "Iowan Old Style", "Palatino Linotype",
+    Georgia, serif;
+  --font-ui: "Instrument Sans", "Inter", system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular,
+    Menlo, Consolas, monospace;
+
+  /* Compatibility aliases used by the shell and drawer CSS. */
+  --font-serif: var(--font-display);
+  --font-sans: var(--font-ui);
+  --serif: var(--font-display);
+  --sans: var(--font-ui);
+  --mono: var(--font-mono);
+
+  --weight-display: 400;
+  --weight-ui: 400;
+  --weight-ui-medium: 500;
+  --weight-ui-strong: 600;
+  --weight-mono: 400;
+  --weight-mono-medium: 500;
+
+  --type-2xs: 0.625rem; /* 10px - metadata, stamps, labels */
+  --type-xs: 0.75rem; /* 12px - mono labels, timestamps */
+  --type-sm: 0.875rem; /* 14px - UI, message meta, forms */
+  --type-md: 1rem; /* 16px - message body, dossier copy */
+  --type-lg: 1.25rem; /* 20px - section titles, names */
+  --type-xl: 1.75rem; /* 28px - panel titles, case headings */
+  --type-2xl: 2.5rem; /* 40px - case title, verdict */
+  --type-3xl: 3.5rem; /* 56px - boot/act title only */
+
+  --text-display: clamp(44px, 5vw, 72px);
+  --text-title: 40px;
+  --text-section: 24px;
+  --text-chat: 16px;
+  --text-ui: 12px;
+  --text-label: 10px;
+  --text-data: 12px;
+  --text-micro: 10px;
+
+  --leading-tight: 1.02;
+  --leading-display: 1.08;
+  --leading-snug: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+
+  --tracking-display: -0.015em;
+  --tracking-label: 0.14em;
+  --tracking-wide: 0.08em;
+
+  --avatar-xs: 28px;
+  --avatar-sm: 32px;
+  --avatar-md: 40px;
+  --avatar-lg: 56px;
+  --avatar-xl: 64px;
+  --avatar-disc: #efe6d3;
+  --avatar-ring-dark: rgba(255, 255, 255, 0.18);
+  --avatar-ring-paper: rgba(33, 28, 24, 0.22);
+
+  --icon-sm: 16px;
+  --icon-md: 18px;
+  --icon-lg: 20px;
+  --icon-xl: 24px;
+  --icon-stroke: 1.75;
+  --icon-hit: 32px;
+
+  --icon-dark: #8994a4;
+  --icon-dark-strong: #c3cbd6;
+  --icon-paper: #6f6253;
+  --icon-paper-strong: #211c18;
+}

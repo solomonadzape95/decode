@@ -1,0 +1,18 @@
+/*
+ * Signal Lost typography: self-hosted Fontsource faces.
+ * Integration: import this once from main.tsx (or styles.css) before tokens.css.
+ *
+ * Pairing: editorial serif (display) + humanist sans (UI) + technical mono (data).
+ * Latin subsets only: the case copy is English. Em dashes, curly quotes, and
+ * middle dots are included in Fontsource's latin subset.
+ */
+
+@import "@fontsource/instrument-serif/latin-400.css";
+@import "@fontsource/instrument-serif/latin-400-italic.css";
+
+@import "@fontsource/instrument-sans/latin-400.css";
+@import "@fontsource/instrument-sans/latin-500.css";
+@import "@fontsource/instrument-sans/latin-600.css";
+
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-500.css";
