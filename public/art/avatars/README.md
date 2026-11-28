@@ -1,8 +1,9 @@
 # Signal Lost — avatar kit
 
-Seven static portrait styles for the four-person cast plus the victim, generated
-once and committed as local SVGs. There are no runtime API calls, no remote
-image requests, and no image-generation models in the product.
+Seven static portrait styles for the four-person suspect cast, the two contacts,
+and the victim, generated once and committed as local SVGs. There are no runtime
+API calls, no remote image requests, and no image-generation models in the
+product.
 
 Open **[docs/avatar-styles.html](../../../docs/avatar-styles.html)** from the
 repo root to see every style at 28, 32, 40, and 64 CSS px, plus Julian at
@@ -16,12 +17,16 @@ repo root to see every style at 28, 32, 40, and 64 CSS px, plus Julian at
 | Devon Reyes | `devon-reyes` | `devon` | `DR` | `#c58b5a` |
 | Elena Sato | `elena-sato` | `elena` | `ES` | `#8a7fb0` |
 | Marcus Vale | `marcus-vale` | `marcus` | `MV` | `#a56b5c` |
+| Priya Raman (contact, 41) | `priya-raman` | `priya` | `PR` | `#6d8ea8` |
+| Rosa Alvarez (contact, 27) | `rosa-alvarez` | `rosa` | `RA` | `#c97b84` |
 | Julian Ashford (victim) | `julian-ashford` | `julian` | `JA` | `#8a8f96` (neutral) |
 
-Every style contains `maya.svg`, `devon.svg`, `elena.svg`, `marcus.svg`, and
-`julian.svg` under `public/art/avatars/<style>/`. All are 256 × 256 SVGs, so
-they stay sharp at every display size. Julian is not part of the four-person
-Settings preview grid; the app resolves him with `victimAvatarSrc(style)`.
+Every style contains `maya.svg`, `devon.svg`, `elena.svg`, `marcus.svg`,
+`priya.svg`, `rosa.svg`, and `julian.svg` under
+`public/art/avatars/<style>/`. All are 256 × 256 SVGs, so they stay sharp at
+every display size. The Settings preview grid remains the four suspects; the
+contacts and Julian are resolved by the same `Avatar` path but are not tiles in
+that grid.
 
 ## The shipped set
 
@@ -114,6 +119,21 @@ the same size. The component never fetches a replacement face.
   The killer gets no special treatment. Suspects and victim use the same code
   path; only the id changes the accent colour.
 
+## Presentation choices
+
+None of the seven DiceBear sets exposes a sex or gender switch. The visual read
+is carried by the components each set actually has:
+
+- **Maya and Elena:** long or medium hair silhouettes with no facial hair.
+  Where the style supports it, they also get visible earrings
+  (`earringsProbability=100`), Micah's eyelash eyebrows, and a positive
+  expression. No makeup or skin-tone change is used.
+- **Devon and Marcus:** short or bald hair, `facialHairProbability=100` when the
+  style has a beard or mustache, and no earrings.
+- **Julian:** the older-CEO read is unchanged: receding/bald hair, beard or
+  mustache, glasses where available, and a blazer/formal collar where the style
+  supports one.
+
 ## Reproducing the DiceBear styles
 
 The seeds are fixed. Do not randomize them at runtime; the cast must be stable
@@ -127,51 +147,82 @@ backgroundColor=efe6d3
 borderRadius=50
 ```
 
-Example:
+Notionists also uses `paperColor=efe6d3`, `inkColor=1b1815`, and
+`gestureProbability=0` on every portrait.
 
-```text
-https://api.dicebear.com/11.x/personas/svg?size=256&seed=maya-chen&backgroundColor=efe6d3&borderRadius=50
-```
+### Notionists
 
-Notionists was rendered with the earlier paper/ink parameters and explicit
-hair, beard, and glasses variants:
-
-```text
-https://api.dicebear.com/11.x/notionists/svg?size=256&backgroundColor=efe6d3&paperColor=efe6d3&inkColor=1b1815&borderRadius=50&gestureProbability=0&hairProbability=100&seed=maya-chen&hairVariant=variant14&beardProbability=0&glassesProbability=0
-```
-
-| Person | Notionists options |
+| Person | Options |
 |---|---|
-| Maya | `hairVariant=variant14`, `beardProbability=0`, `glassesProbability=0` |
+| Maya | `hairVariant=variant41`, `beardProbability=0`, `glassesProbability=0`, `eyesVariant=variant01`, `eyebrowsVariant=variant01`, `mouthVariant=variant03` |
+| Elena | `hairVariant=variant28`, `beardProbability=0`, `glassesVariant=variant03`, `glassesProbability=100`, `eyesVariant=variant01`, `eyebrowsVariant=variant01`, `mouthVariant=variant03` |
 | Devon | `hairVariant=variant22`, `beardVariant=variant03`, `beardProbability=100`, `glassesProbability=0` |
-| Elena | `hairVariant=variant28`, `beardProbability=0`, `glassesVariant=variant03`, `glassesProbability=100` |
 | Marcus | `hairVariant=variant44`, `beardVariant=variant03`, `beardProbability=100`, `glassesProbability=0` |
 | Julian | `hairVariant=variant60`, `beardVariant=variant02`, `beardProbability=100`, `glassesVariant=variant03`, `glassesProbability=100`, `clothesVariant=variant06`, `clothesGraphicProbability=0` |
 
-The four suspects use the shared parameters only, except Notionists, which
-keeps its explicit paper/ink and variant options. Julian adds a
-style-appropriate older-CEO read in every set (seed `julian-ashford`):
+### Personas
 
-| Style | Julian options |
+| Person | Options |
 |---|---|
-| Notionists | The row above: receding hair `variant60`, full beard `variant02`, wire glasses `variant03`, blazer `clothesVariant=variant06` |
-| Personas | `hairVariant=balding`, `hairColor=dee1f5`, `facialHairVariant=beardMustache`, `facialHairProbability=100`, `facialHairColor=6c4545`, `eyesVariant=glasses`, `clothesVariant=squared`, `clothingColor=362c47`, `noseVariant=wrinkles`, `mouthVariant=smirk` |
-| Adventurer | `hairVariant=short19`, `hairProbability=100`, `hairColor=afafaf`, `glassesVariant=variant03`, `glassesProbability=100`, `detailsVariant=mustache`, `detailsProbability=100`, `skinColor=ecad80` (this set has no full-beard component) |
-| Micah | `hairVariant=dougFunny`, `hairColor=d2eff3`, `facialHairVariant=beard`, `facialHairProbability=100`, `facialHairColor=000000`, `glassesVariant=round`, `glassesProbability=100`, `clothesVariant=collared`, `shirtColor=000000`, `mouthVariant=smirk` |
-| Lorelei | `hairVariant=variant25`, `hairProbability=100`, `beardVariant=variant02`, `beardProbability=100`, `glassesVariant=variant03`, `glassesProbability=100`, `earringsProbability=0`, `frecklesProbability=0`, `hairAccessoriesProbability=0` |
-| Pixel Art | `hairVariant=short07`, `hairProbability=100`, `hairColor=28150a`, `beardVariant=variant01`, `beardProbability=100`, `glassesVariant=light05`, `glassesProbability=100`, `clothesVariant=variant01`, `clothingColor=03396c`, `hatProbability=0`, `accessoriesProbability=0` |
-| Dither | Derived from the Lorelei Julian PNG using the DITHER pipeline below |
+| Maya | `hairVariant=long`, `facialHairProbability=0`, `eyesVariant=happy`, `mouthVariant=smile`, `clothesVariant=rounded`, `noseVariant=smallRound` |
+| Elena | `hairVariant=bobBangs`, `facialHairProbability=0`, `eyesVariant=open`, `mouthVariant=smile`, `clothesVariant=rounded`, `noseVariant=smallRound` |
+| Devon | `hairVariant=fade`, `facialHairVariant=beardMustache`, `facialHairProbability=100`, `eyesVariant=open`, `mouthVariant=smirk`, `clothesVariant=squared` |
+| Marcus | `hairVariant=shortComboverChops`, `facialHairVariant=goatee`, `facialHairProbability=100`, `eyesVariant=open`, `mouthVariant=smirk`, `clothesVariant=squared` |
+| Julian | `hairVariant=balding`, `hairColor=dee1f5`, `facialHairVariant=beardMustache`, `facialHairProbability=100`, `facialHairColor=6c4545`, `eyesVariant=glasses`, `clothesVariant=squared`, `clothingColor=362c47`, `noseVariant=wrinkles`, `mouthVariant=smirk` |
 
-Full example for Personas Julian:
+### Adventurer
+
+| Person | Options |
+|---|---|
+| Maya | `hairVariant=long07`, `hairProbability=100`, `earringsVariant=variant01`, `earringsProbability=100`, `detailsProbability=0`, `glassesProbability=0` |
+| Elena | `hairVariant=long09`, `hairProbability=100`, `earringsVariant=variant02`, `earringsProbability=100`, `detailsProbability=0`, `glassesProbability=0` |
+| Devon | `hairVariant=short07`, `hairProbability=100`, `earringsProbability=0`, `detailsVariant=mustache`, `detailsProbability=100`, `glassesProbability=0` |
+| Marcus | `hairVariant=short10`, `hairProbability=100`, `earringsProbability=0`, `detailsVariant=mustache`, `detailsProbability=100`, `glassesProbability=0` |
+| Julian | `hairVariant=short19`, `hairProbability=100`, `hairColor=afafaf`, `glassesVariant=variant03`, `glassesProbability=100`, `detailsVariant=mustache`, `detailsProbability=100`, `skinColor=ecad80` |
+
+Adventurer has no full-beard component; the mustache is the only facial-hair
+option and is used for Devon, Marcus, and Julian.
+
+### Micah
+
+| Person | Options |
+|---|---|
+| Maya | `hairVariant=full`, `hairColor=f4d150`, `earringsVariant=hoop`, `earringsProbability=100`, `facialHairProbability=0`, `eyebrowsVariant=eyelashesUp`, `eyesVariant=smiling`, `mouthVariant=smile`, `glassesProbability=0` |
+| Elena | `hairVariant=full`, `hairColor=d2eff3`, `earringsVariant=stud`, `earringsProbability=100`, `facialHairProbability=0`, `eyebrowsVariant=eyelashesDown`, `eyesVariant=smiling`, `mouthVariant=smile`, `glassesProbability=0` |
+| Devon | `hairVariant=fonze`, `hairColor=000000`, `earringsProbability=0`, `facialHairVariant=beard`, `facialHairProbability=100`, `facialHairColor=000000`, `eyebrowsVariant=up`, `eyesVariant=round`, `mouthVariant=smirk`, `glassesProbability=0` |
+| Marcus | `hairVariant=mrT`, `hairColor=000000`, `earringsProbability=0`, `facialHairVariant=scruff`, `facialHairProbability=100`, `facialHairColor=000000`, `eyebrowsVariant=up`, `eyesVariant=round`, `mouthVariant=smirk`, `glassesProbability=0` |
+| Julian | `hairVariant=dougFunny`, `hairColor=d2eff3`, `facialHairVariant=beard`, `facialHairProbability=100`, `facialHairColor=000000`, `glassesVariant=round`, `glassesProbability=100`, `clothesVariant=collared`, `shirtColor=000000`, `mouthVariant=smirk` |
+
+### Lorelei
+
+| Person | Options |
+|---|---|
+| Maya | `hairVariant=variant30`, `hairProbability=100`, `beardProbability=0`, `earringsVariant=variant02`, `earringsProbability=100`, `glassesProbability=0`, `mouthVariant=happy06`, `eyesVariant=variant01`, `eyebrowsVariant=variant01`, `frecklesProbability=0`, `hairAccessoriesProbability=0` |
+| Elena | `hairVariant=variant35`, `hairProbability=100`, `beardProbability=0`, `earringsVariant=variant01`, `earringsProbability=100`, `glassesProbability=0`, `mouthVariant=happy06`, `eyesVariant=variant01`, `eyebrowsVariant=variant01`, `frecklesProbability=0`, `hairAccessoriesProbability=0` |
+| Devon | `hairVariant=variant07`, `hairProbability=100`, `beardVariant=variant02`, `beardProbability=100`, `earringsProbability=0`, `glassesVariant=variant03`, `glassesProbability=100`, `frecklesProbability=0`, `hairAccessoriesProbability=0` |
+| Marcus | `hairVariant=variant08`, `hairProbability=100`, `beardVariant=variant02`, `beardProbability=100`, `earringsProbability=0`, `glassesProbability=0`, `frecklesProbability=0`, `hairAccessoriesProbability=0` |
+| Julian | `hairVariant=variant25`, `hairProbability=100`, `beardVariant=variant02`, `beardProbability=100`, `glassesVariant=variant03`, `glassesProbability=100`, `earringsProbability=0`, `frecklesProbability=0`, `hairAccessoriesProbability=0` |
+
+### Pixel Art
+
+| Person | Options |
+|---|---|
+| Maya | `hairVariant=long12`, `hairProbability=100`, `beardProbability=0`, `accessoriesVariant=variant01`, `accessoriesProbability=100`, `glassesProbability=0`, `hatProbability=0`, `mouthVariant=happy03`, `mouthColor=c98276` |
+| Elena | `hairVariant=long13`, `hairProbability=100`, `beardProbability=0`, `accessoriesVariant=variant03`, `accessoriesProbability=100`, `glassesProbability=0`, `hatProbability=0`, `mouthVariant=happy03`, `mouthColor=c98276` |
+| Devon | `hairVariant=short08`, `hairProbability=100`, `beardVariant=variant05`, `beardProbability=100`, `accessoriesProbability=0`, `glassesProbability=0`, `hatProbability=0`, `mouthColor=c98276` |
+| Marcus | `hairVariant=short04`, `hairProbability=100`, `beardVariant=variant05`, `beardProbability=100`, `accessoriesProbability=0`, `glassesProbability=0`, `hatProbability=0`, `mouthColor=c98276` |
+| Julian | `hairVariant=short07`, `hairProbability=100`, `hairColor=28150a`, `beardVariant=variant01`, `beardProbability=100`, `glassesVariant=light05`, `glassesProbability=100`, `clothesVariant=variant01`, `clothingColor=03396c`, `hatProbability=0`, `accessoriesProbability=0` |
+
+Full example for Notionists Maya:
 
 ```text
-https://api.dicebear.com/11.x/personas/svg?size=256&seed=julian-ashford&backgroundColor=efe6d3&borderRadius=50&hairVariant=balding&hairColor=dee1f5&facialHairVariant=beardMustache&facialHairProbability=100&facialHairColor=6c4545&eyesVariant=glasses&clothesVariant=squared&clothingColor=362c47&noseVariant=wrinkles&mouthVariant=smirk
+https://api.dicebear.com/11.x/notionists/svg?size=256&backgroundColor=efe6d3&paperColor=efe6d3&inkColor=1b1815&borderRadius=50&gestureProbability=0&hairProbability=100&seed=maya-chen&hairVariant=variant41&beardProbability=0&glassesProbability=0&eyesVariant=variant01&eyebrowsVariant=variant01&mouthVariant=variant03
 ```
 
 Preserve the SVG `<metadata>` block if you optimize with SVGO. It carries the
-provenance. The cast and Julian sets were generated on 2026-11-28; the
-Notionists suspects were generated on 2026-11-27. Both target DiceBear `11.x`;
-if the major version changes, re-render and re-QA rather than mixing versions.
+provenance. The cast and Julian sets were regenerated on 2026-11-28 and target
+DiceBear `11.x`; if the major version changes, re-render and re-QA rather than
+mixing versions.
 
 ## Reproducing DITHER
 
@@ -180,9 +231,11 @@ SVG avatar generator, but its stock output is an abstract tonal gradient rather
 than a portrait. For a cast that has to read as people, the style instead uses
 its 4×4 Bayer ordered-dither matrix on the Lorelei portraits:
 
-1. Fetch the Lorelei PNG for each seed at 256 px with
-   `backgroundColor=efe6d3` and `borderRadius=0`. For Julian, use the same
-   hair, beard, and glasses options as the Lorelei row above.
+1. Fetch the Lorelei PNG for each person at 256 px with
+   `backgroundColor=efe6d3` and `borderRadius=0`, using the exact Lorelei
+   options for that person from the table above. This is why Maya and Elena
+   keep their long-hair silhouettes and Devon and Marcus keep their beards in
+   DITHER.
 2. Convert to grayscale, autocontrast, and apply contrast `1.3`.
 3. Lift values at or above `235` to pure white so the paper disc stays clean,
    then resize to a 40 × 40 grid.

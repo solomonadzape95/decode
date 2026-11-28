@@ -313,6 +313,37 @@
         line-height: 1.65;
       }
 
+      .options-body {
+        padding: 4px 20px 18px;
+      }
+
+      .options-body details {
+        border-top: 1px solid var(--paper-line);
+        padding: 10px 0;
+      }
+
+      .options-body details:first-child {
+        border-top: 0;
+      }
+
+      .options-body summary {
+        cursor: pointer;
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+      }
+
+      .options-body pre {
+        overflow-wrap: anywhere;
+        margin: 8px 0 0;
+        color: var(--paper-muted);
+        font-family: var(--mono);
+        font-size: 10px;
+        line-height: 1.55;
+        white-space: pre-wrap;
+      }
+
       code {
         color: var(--ink-soft);
         font-family: var(--mono);
@@ -344,7 +375,9 @@
         plus the victim, Julian Ashford. Every row shows the same four seeds at
         <b>28, 32, 40, and 64 CSS px</b>; the victim is shown at <b>200 px</b>.
         The build keeps the coloured sets in colour and adds a 1px person-colour
-        ring to every disc. The killer is not marked.
+        ring to every disc. Maya and Elena use long/medium hair, no facial hair,
+        and earrings or eyelashes where the set supports them; Devon and Marcus
+        use short/bald hair and facial hair. The killer is not marked.
       </p>
 
       <section class="style-card">
@@ -495,6 +528,59 @@
           <div class="license">seed julian-ashford<br />all seven styles</div>
         </header>
         <div class="victim-grid" id="victim-grid"></div>
+      </section>
+
+      <section class="style-card">
+        <header class="style-head">
+          <div>
+            <h2>08 / REPRODUCTION OPTIONS</h2>
+            <p>
+              Exact DiceBear 11.x options for every portrait. Shared parameters:
+              <code>size=256</code>, <code>backgroundColor=efe6d3</code>,
+              <code>borderRadius=50</code>; each person also uses the fixed seed
+              from the cast table in the avatar README.
+            </p>
+          </div>
+          <div class="license">DICEBEAR 11.X<br />EXACT OPTIONS</div>
+        </header>
+        <div class="options-body">
+          <details><summary>NOTIONISTS</summary><pre>common: paperColor=efe6d3, inkColor=1b1815, gestureProbability=0
+maya: seed=maya-chen, paperColor=efe6d3, inkColor=1b1815, gestureProbability=0, hairProbability=100, hairVariant=variant41, beardProbability=0, glassesProbability=0, eyesVariant=variant01, eyebrowsVariant=variant01, mouthVariant=variant03
+elena: seed=elena-sato, paperColor=efe6d3, inkColor=1b1815, gestureProbability=0, hairProbability=100, hairVariant=variant28, beardProbability=0, glassesVariant=variant03, glassesProbability=100, eyesVariant=variant01, eyebrowsVariant=variant01, mouthVariant=variant03
+devon: seed=devon-reyes, paperColor=efe6d3, inkColor=1b1815, gestureProbability=0, hairProbability=100, hairVariant=variant22, beardVariant=variant03, beardProbability=100, glassesProbability=0
+marcus: seed=marcus-vale, paperColor=efe6d3, inkColor=1b1815, gestureProbability=0, hairProbability=100, hairVariant=variant44, beardVariant=variant03, beardProbability=100, glassesProbability=0
+julian: hairVariant=variant60, beardVariant=variant02, beardProbability=100, glassesVariant=variant03, glassesProbability=100, clothesVariant=variant06, clothesGraphicProbability=0</pre></details>
+          <details><summary>PERSONAS</summary><pre>maya: seed=maya-chen, hairVariant=long, facialHairProbability=0, eyesVariant=happy, mouthVariant=smile, clothesVariant=rounded, noseVariant=smallRound
+elena: seed=elena-sato, hairVariant=bobBangs, facialHairProbability=0, eyesVariant=open, mouthVariant=smile, clothesVariant=rounded, noseVariant=smallRound
+devon: seed=devon-reyes, hairVariant=fade, facialHairVariant=beardMustache, facialHairProbability=100, eyesVariant=open, mouthVariant=smirk, clothesVariant=squared
+marcus: seed=marcus-vale, hairVariant=shortComboverChops, facialHairVariant=goatee, facialHairProbability=100, eyesVariant=open, mouthVariant=smirk, clothesVariant=squared
+julian: hairVariant=balding, hairColor=dee1f5, facialHairVariant=beardMustache, facialHairProbability=100, facialHairColor=6c4545, eyesVariant=glasses, clothesVariant=squared, clothingColor=362c47, noseVariant=wrinkles, mouthVariant=smirk</pre></details>
+          <details><summary>ADVENTURER</summary><pre>maya: seed=maya-chen, hairVariant=long07, hairProbability=100, earringsVariant=variant01, earringsProbability=100, detailsProbability=0, glassesProbability=0
+elena: seed=elena-sato, hairVariant=long09, hairProbability=100, earringsVariant=variant02, earringsProbability=100, detailsProbability=0, glassesProbability=0
+devon: seed=devon-reyes, hairVariant=short07, hairProbability=100, earringsProbability=0, detailsVariant=mustache, detailsProbability=100, glassesProbability=0
+marcus: seed=marcus-vale, hairVariant=short10, hairProbability=100, earringsProbability=0, detailsVariant=mustache, detailsProbability=100, glassesProbability=0
+julian: hairVariant=short19, hairProbability=100, hairColor=afafaf, glassesVariant=variant03, glassesProbability=100, detailsVariant=mustache, detailsProbability=100, skinColor=ecad80</pre></details>
+          <details><summary>MICAH</summary><pre>maya: seed=maya-chen, hairVariant=full, hairColor=f4d150, earringsVariant=hoop, earringsProbability=100, facialHairProbability=0, eyebrowsVariant=eyelashesUp, eyesVariant=smiling, mouthVariant=smile, glassesProbability=0
+elena: seed=elena-sato, hairVariant=full, hairColor=d2eff3, earringsVariant=stud, earringsProbability=100, facialHairProbability=0, eyebrowsVariant=eyelashesDown, eyesVariant=smiling, mouthVariant=smile, glassesProbability=0
+devon: seed=devon-reyes, hairVariant=fonze, hairColor=000000, earringsProbability=0, facialHairVariant=beard, facialHairProbability=100, facialHairColor=000000, eyebrowsVariant=up, eyesVariant=round, mouthVariant=smirk, glassesProbability=0
+marcus: seed=marcus-vale, hairVariant=mrT, hairColor=000000, earringsProbability=0, facialHairVariant=scruff, facialHairProbability=100, facialHairColor=000000, eyebrowsVariant=up, eyesVariant=round, mouthVariant=smirk, glassesProbability=0
+julian: hairVariant=dougFunny, hairColor=d2eff3, facialHairVariant=beard, facialHairProbability=100, facialHairColor=000000, glassesVariant=round, glassesProbability=100, clothesVariant=collared, shirtColor=000000, mouthVariant=smirk</pre></details>
+          <details><summary>LORELEI</summary><pre>maya: seed=maya-chen, hairVariant=variant30, hairProbability=100, beardProbability=0, earringsVariant=variant02, earringsProbability=100, glassesProbability=0, mouthVariant=happy06, eyesVariant=variant01, eyebrowsVariant=variant01, frecklesProbability=0, hairAccessoriesProbability=0
+elena: seed=elena-sato, hairVariant=variant35, hairProbability=100, beardProbability=0, earringsVariant=variant01, earringsProbability=100, glassesProbability=0, mouthVariant=happy06, eyesVariant=variant01, eyebrowsVariant=variant01, frecklesProbability=0, hairAccessoriesProbability=0
+devon: seed=devon-reyes, hairVariant=variant07, hairProbability=100, beardVariant=variant02, beardProbability=100, earringsProbability=0, glassesVariant=variant03, glassesProbability=100, frecklesProbability=0, hairAccessoriesProbability=0
+marcus: seed=marcus-vale, hairVariant=variant08, hairProbability=100, beardVariant=variant02, beardProbability=100, earringsProbability=0, glassesProbability=0, frecklesProbability=0, hairAccessoriesProbability=0
+julian: hairVariant=variant25, hairProbability=100, beardVariant=variant02, beardProbability=100, glassesVariant=variant03, glassesProbability=100, earringsProbability=0, frecklesProbability=0, hairAccessoriesProbability=0</pre></details>
+          <details><summary>PIXEL ART</summary><pre>maya: seed=maya-chen, hairVariant=long12, hairProbability=100, beardProbability=0, accessoriesVariant=variant01, accessoriesProbability=100, glassesProbability=0, hatProbability=0, mouthVariant=happy03, mouthColor=c98276
+elena: seed=elena-sato, hairVariant=long13, hairProbability=100, beardProbability=0, accessoriesVariant=variant03, accessoriesProbability=100, glassesProbability=0, hatProbability=0, mouthVariant=happy03, mouthColor=c98276
+devon: seed=devon-reyes, hairVariant=short08, hairProbability=100, beardVariant=variant05, beardProbability=100, accessoriesProbability=0, glassesProbability=0, hatProbability=0, mouthColor=c98276
+marcus: seed=marcus-vale, hairVariant=short04, hairProbability=100, beardVariant=variant05, beardProbability=100, accessoriesProbability=0, glassesProbability=0, hatProbability=0, mouthColor=c98276
+julian: hairVariant=short07, hairProbability=100, hairColor=28150a, beardVariant=variant01, beardProbability=100, glassesVariant=light05, glassesProbability=100, clothesVariant=variant01, clothingColor=03396c, hatProbability=0, accessoriesProbability=0</pre></details>
+          <details><summary>DITHER</summary><pre>maya: derived from the Lorelei PNG using that person's Lorelei options
+elena: derived from the Lorelei PNG using that person's Lorelei options
+devon: derived from the Lorelei PNG using that person's Lorelei options
+marcus: derived from the Lorelei PNG using that person's Lorelei options
+julian: derived from the Lorelei Julian PNG with the DITHER pipeline</pre></details>
+        </div>
       </section>
 
       <p class="notes">
