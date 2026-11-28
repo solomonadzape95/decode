@@ -39,18 +39,22 @@ Adventurer is the default style. The coloured sets render in full colour with a
 light `saturate(1.04) contrast(1.02)` treatment; DITHER stays monochrome and
 PIXEL ART keeps `image-rendering: pixelated`.
 
-Each style contains the four suspects (`maya`, `devon`, `elena`, `marcus`) and
-the victim (`julian`, seed `julian-ashford`). Julian is never part of the
-four-person Settings preview grid. Every portrait gets a 1px person-colour ring
-(Maya `#6f9e8f`, Devon `#c58b5a`, Elena `#8a7fb0`, Marcus `#a56b5c`, Julian
-neutral `#8a8f96`); it is an identity cue, not a guilt signal.
+Each style contains the four suspects (`maya`, `devon`, `elena`, `marcus`), the
+two contacts (`priya`, `rosa`), and the victim (`julian`, seed
+`julian-ashford`). The contacts and Julian are never part of the four-person
+Settings preview grid. Every portrait gets a 1px person-colour ring (Maya
+`#6f9e8f`, Devon `#c58b5a`, Elena `#8a7fb0`, Marcus `#a56b5c`, Priya `#6d8ea8`,
+Rosa `#c97b84`, Julian neutral `#8a8f96`); it is an identity cue, not a guilt
+signal.
 
 The DiceBear sets have no sex/gender switch. Maya and Elena are read through
 long/medium hair silhouettes, no facial hair, and earrings/eyelashes where the
-style supports them. Devon and Marcus use short or bald hair, facial hair where
-available, and no earrings. Julian keeps the older-CEO read. The exact per-person
-options are in `public/art/avatars/README.md` and
-`docs/avatar-styles.html`.
+style supports them. Priya adds a 41-year-old boardroom read (structured hair,
+glasses, blazer/collar) and Rosa a 27-year-old warm read (curly/loose hair,
+hoops, warm clothing), both distinct from Maya and Elena. Devon and Marcus use
+short or bald hair, facial hair where available, and no earrings. Julian keeps
+the older-CEO read. The exact per-person options are in
+`public/art/avatars/README.md` and `docs/avatar-styles.html`.
 
 A size/legibility sheet, including Julian across all seven styles at 200 px, is
 in `docs/avatar-styles.html`.
