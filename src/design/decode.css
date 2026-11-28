@@ -1,0 +1,520 @@
+/*
+ * DECODE visual kit
+ * -----------------
+ * Near-black editorial detective UI derived from the OpenCode/Beacon language.
+ * Flat fills, 1px rules, SVG grids and hatches. No gradients anywhere.
+ *
+ * Import once before app styles:
+ *   import "./design/decode.css";
+ *
+ * Everything is scoped behind `.decode-*` classes plus public custom properties,
+ * so the kit can ship before the app shell is rewired.
+ */
+
+@import "./opencode.css";
+
+/* Beacon values, exact. `--line` etc. are the shared names; the decode-prefixed
+ * aliases keep the kit readable without forking the palette. */
+:root {
+  --bg: #08090a;
+  --surface: #0e1011;
+  --surface-2: #141718;
+  --line: #1f2426;
+  --line-strong: #2c3335;
+  --text: #e8eaeb;
+  --muted: #7b8487;
+  --faint: #4d5558;
+
+  --decode-black: var(--bg);
+  --decode-surface: var(--surface);
+  --decode-raised: var(--surface-2);
+  --decode-white: var(--text);
+  --decode-gray: var(--muted);
+  --decode-faint: var(--faint);
+  --decode-line: var(--line);
+  --decode-line-strong: var(--line-strong);
+
+  /* Reserved signal colors: Field/offline and contradictions/evidence only. */
+  --decode-amber: #e0a33e;
+  --decode-oxblood: #c04a45;
+
+  --decode-radius: 0;
+
+  /* Type ---------------------------------------------------------------- */
+  --decode-font-display: "OpenCode", "JetBrains Mono", ui-monospace, monospace;
+  --decode-font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace,
+    SFMono-Regular, Menlo, Consolas, monospace;
+  --decode-font-ui: "Instrument Sans", "Inter", system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Settings cycle. Set data-ui-font on <html> or <body>. */
+  --ui-font: var(--decode-font-ui);
+
+  --decode-tracking-label: 0.24em;
+  --decode-tracking-wide: 0.12em;
+  --decode-leading-display: 0.82;
+  --decode-leading-heading: 1.08;
+  --decode-leading-body: 1.6;
+
+  /* Beacon grid: 88 px cells, 1 px lines. Hard-edged; no radial mask. */
+  --decode-grid-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'%3E%3Cpath d='M0.5 0V88M0 0.5H88' fill='none' stroke='%231f2426' stroke-width='1'/%3E%3C/svg%3E");
+  --decode-grid-image-dense: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M0.5 0V44M0 0.5H44' fill='none' stroke='%231f2426' stroke-width='1'/%3E%3C/svg%3E");
+
+  /* Beacon stripe: 45°, 1 px white line, 7 px perpendicular pitch.
+   * At 45° a 10 px square tile yields ~7.07 px spacing; 100% is the exact
+   * utility, 50% is the legible button treatment. */
+  --decode-stripe-image-solid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M-1 1L1 -1M0 10L10 0M9 11L11 9' fill='none' stroke='%23e8eaeb' stroke-width='1'/%3E%3C/svg%3E");
+  --decode-stripe-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M-1 1L1 -1M0 10L10 0M9 11L11 9' fill='none' stroke='%23e8eaeb' stroke-width='1' stroke-opacity='0.5'/%3E%3C/svg%3E");
+  /* Line-strong stripe: same 45°, 4 px perpendicular pitch (6 px tile). */
+  --decode-stripe-image-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6' viewBox='0 0 6 6'%3E%3Cpath d='M-1 1L1 -1M0 6L6 0M5 7L7 5' fill='none' stroke='%232c3335' stroke-width='1'/%3E%3C/svg%3E");
+  /* Inverted dark stripe for white hover plates. */
+  --decode-stripe-image-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M-1 1L1 -1M0 10L10 0M9 11L11 9' fill='none' stroke='%2308090a' stroke-width='1' stroke-opacity='0.5'/%3E%3C/svg%3E");
+
+  /* Compatibility aliases used by the app shell. */
+  --decode-hatch-image: var(--decode-stripe-image-solid);
+  --decode-hatch-image-soft: var(--decode-stripe-image);
+  --decode-hatch-image-dark: var(--decode-stripe-image-dark);
+
+  /* Checkerboard, also an SVG tile. Kept low-contrast for headers/frames. */
+  --decode-checker-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cpath d='M0 0H4V4H0ZM4 4H8V8H4Z' fill='%23e8eaeb' fill-opacity='0.06'/%3E%3C/svg%3E");
+
+  --decode-border: 1px solid var(--decode-line);
+  --decode-border-strong: 1px solid var(--decode-line-strong);
+}
+
+/* Beacon has no rounded corners. Zero specificity keeps the reset global but
+ * easy for a host surface to override deliberately. */
+:where(*, *::before, *::after) {
+  border-radius: 0;
+}
+
+/* Secondary typeface cycle -----------------------------------------------
+ * Families are supplied by the host app; this kit imports only OpenCode.
+ * Both machine and human values are accepted so Settings can store either.
+ */
+:root,
+[data-ui-font="instrument"],
+[data-ui-font="instrument-sans"],
+[data-ui-font="Instrument Sans"] {
+  --ui-font: "Instrument Sans", "Inter", system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+[data-ui-font="inter"],
+[data-ui-font="Inter"] {
+  --ui-font: "Inter", "Instrument Sans", system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+[data-ui-font="ibm-plex-mono"],
+[data-ui-font="IBM Plex Mono"] {
+  --ui-font: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular,
+    Menlo, Consolas, monospace;
+}
+
+[data-ui-font="lora"],
+[data-ui-font="Lora"] {
+  --ui-font: "Lora", "Instrument Serif", Georgia, "Times New Roman", serif;
+}
+
+/* Root surfaces ---------------------------------------------------------- */
+.decode-root {
+  min-height: 100%;
+  background-color: var(--decode-black);
+  color: var(--decode-white);
+  font-family: var(--ui-font);
+  font-size: 1rem;
+  line-height: var(--decode-leading-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.decode-root ::selection {
+  background-color: var(--decode-white);
+  color: var(--decode-black);
+}
+
+.decode-surface {
+  background-color: var(--decode-surface);
+  border: var(--decode-border);
+  border-radius: 0;
+}
+
+.decode-frame {
+  border: var(--decode-border-strong);
+  border-radius: 0;
+}
+
+/* Patterns --------------------------------------------------------------- */
+.decode-grid {
+  background-color: var(--decode-black);
+  background-image: var(--decode-grid-image);
+  background-position: 0 0;
+  background-size: 88px 88px;
+}
+
+.decode-grid--dense {
+  background-image: var(--decode-grid-image-dense);
+  background-size: 44px 44px;
+}
+
+.decode-hatch {
+  background-color: var(--decode-black);
+  background-image: var(--decode-stripe-image);
+  background-position: 0 0;
+  background-size: 10px 10px;
+}
+
+.decode-hatch--solid {
+  background-image: var(--decode-stripe-image-solid);
+  background-size: 10px 10px;
+}
+
+.decode-hatch--line {
+  background-image: var(--decode-stripe-image-line);
+  background-size: 6px 6px;
+}
+
+.decode-checker {
+  background-color: var(--decode-black);
+  background-image: var(--decode-checker-image);
+  background-position: 0 0;
+  background-size: 8px 8px;
+}
+
+/* Wordmark --------------------------------------------------------------- */
+.decode-wordmark {
+  margin: 0;
+  color: var(--decode-white);
+  font-family: var(--decode-font-display);
+  font-size: clamp(3.5rem, 9vw, 6rem);
+  font-style: normal;
+  font-synthesis: none;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: var(--decode-leading-display);
+  text-transform: uppercase;
+}
+
+.decode-wordmark--hero {
+  font-size: clamp(4.5rem, 12vw, 7.5rem);
+  letter-spacing: -0.025em;
+}
+
+.decode-wordmark--nav {
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+/* Type helpers ----------------------------------------------------------- */
+.decode-display {
+  margin: 0;
+  font-family: var(--ui-font);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: var(--decode-leading-heading);
+}
+
+.decode-heading {
+  margin: 0;
+  font-family: var(--ui-font);
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.018em;
+  line-height: var(--decode-leading-heading);
+}
+
+.decode-body {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--decode-gray);
+  font-family: var(--ui-font);
+  font-size: 1rem;
+  line-height: var(--decode-leading-body);
+}
+
+.decode-label {
+  display: inline-block;
+  color: var(--decode-gray);
+  font-family: var(--decode-font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: var(--decode-tracking-label);
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.decode-label--bright {
+  color: var(--decode-white);
+}
+
+.decode-label--amber {
+  color: var(--decode-amber);
+}
+
+.decode-label--oxblood {
+  color: var(--decode-oxblood);
+}
+
+.decode-meta {
+  color: var(--decode-gray);
+  font-family: var(--decode-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: var(--decode-tracking-wide);
+  line-height: 1.4;
+}
+
+/* Rules and section marks ------------------------------------------------ */
+.decode-rule {
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background-color: var(--decode-line);
+}
+
+.decode-rule--strong {
+  background-color: var(--decode-line-strong);
+}
+
+.decode-section-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.decode-section-head::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background-color: var(--decode-line);
+}
+
+.decode-section-head__index {
+  color: var(--decode-gray);
+  font-family: var(--decode-font-mono);
+  font-size: 0.625rem;
+  letter-spacing: var(--decode-tracking-wide);
+  line-height: 1;
+}
+
+.decode-section-head__label {
+  color: var(--decode-white);
+  font-family: var(--decode-font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: var(--decode-tracking-label);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.decode-section {
+  border-top: var(--decode-border);
+  padding-top: 1.25rem;
+}
+
+/* Buttons ---------------------------------------------------------------- */
+.decode-btn {
+  --decode-btn-bg: transparent;
+  --decode-btn-ink: var(--decode-white);
+  --decode-btn-line: var(--decode-line-strong);
+
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.85rem 1.35rem 0.8rem;
+  border: 1px solid var(--decode-btn-line);
+  border-radius: 0;
+  background-color: var(--decode-btn-bg);
+  color: var(--decode-btn-ink);
+  font-family: var(--decode-font-mono);
+  font-size: 0.6875rem;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: var(--decode-tracking-label);
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition:
+    background-color 120ms linear,
+    border-color 120ms linear,
+    color 120ms linear;
+}
+
+.decode-btn:focus-visible {
+  outline: 1px solid var(--decode-white);
+  outline-offset: 3px;
+}
+
+.decode-btn--sm {
+  min-height: 32px;
+  padding: 0.55rem 0.9rem 0.5rem;
+  font-size: 0.625rem;
+  letter-spacing: 0.2em;
+}
+
+/* Primary: black fill, white 45°/7 px stripe, line-strong border. */
+.decode-btn--primary {
+  --decode-btn-bg: var(--decode-black);
+  --decode-btn-line: var(--decode-line-strong);
+  overflow: hidden;
+}
+
+.decode-btn--primary::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--decode-black);
+  background-image: var(--decode-stripe-image);
+  background-position: 0 0;
+  background-size: 10px 10px;
+  pointer-events: none;
+}
+
+.decode-btn--primary:not(:disabled):hover,
+.decode-btn--primary.is-hover {
+  --decode-btn-bg: var(--decode-white);
+  --decode-btn-ink: var(--decode-black);
+  --decode-btn-line: var(--decode-white);
+}
+
+.decode-btn--primary:not(:disabled):hover::before,
+.decode-btn--primary.is-hover::before {
+  background-color: var(--decode-white);
+  background-image: none;
+}
+
+/* Secondary: transparent, 1 px line border; hover only strengthens the line. */
+.decode-btn--secondary {
+  --decode-btn-line: var(--decode-line);
+}
+
+.decode-btn--secondary:not(:disabled):hover,
+.decode-btn--secondary.is-hover {
+  --decode-btn-line: var(--decode-line-strong);
+}
+
+.decode-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decode-btn {
+    transition: none;
+  }
+}
+
+/* Logo tile -------------------------------------------------------------- */
+.decode-logo-tile {
+  --decode-logo-size: 64px;
+
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--decode-logo-size);
+  height: var(--decode-logo-size);
+  overflow: hidden;
+  border: var(--decode-border-strong);
+  border-radius: 0;
+  background-color: var(--decode-black);
+  background-image: var(--decode-stripe-image-line);
+  background-position: 0 0;
+  background-size: 6px 6px;
+  color: var(--decode-white);
+}
+
+.decode-logo-tile::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(232, 234, 235, 0.14);
+  pointer-events: none;
+}
+
+.decode-logo-tile__mark {
+  position: relative;
+  z-index: 1;
+  color: var(--decode-white);
+  font-family: var(--decode-font-display);
+  font-size: calc(var(--decode-logo-size) * 0.44);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.8;
+  text-transform: uppercase;
+}
+
+.decode-logo-tile__wordmark {
+  position: relative;
+  z-index: 1;
+  color: var(--decode-white);
+  font-family: var(--decode-font-display);
+  font-size: calc(var(--decode-logo-size) * 0.115);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.decode-logo-tile--sm {
+  --decode-logo-size: 40px;
+}
+
+.decode-logo-tile--lg {
+  --decode-logo-size: 96px;
+}
+
+/* Status marks and icon helpers ----------------------------------------- */
+.decode-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--decode-gray);
+  font-family: var(--decode-font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: var(--decode-tracking-wide);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.decode-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background-color: currentColor;
+}
+
+.decode-status--amber {
+  color: var(--decode-amber);
+}
+
+.decode-status--oxblood {
+  color: var(--decode-oxblood);
+}
+
+.decode-status--bright {
+  color: var(--decode-white);
+}
+
+.decode-game-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
