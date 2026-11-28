@@ -1,5 +1,10 @@
 # Three-minute demo script — DECODE
 
+> **Superseded by [`demo-script-v2.md`](demo-script-v2.md)** for the
+> six-character build (Priya/Rosa, the compulsory call-log gate, the four-voice
+> roll-call, and Judge Mode). Use v2 for recording. This file is kept for the
+> original four-suspect flow.
+
 Record at 1920×1080. Use Chrome on the demo laptop. Before recording:
 
 - Run the Nano probe and confirm the local model is `available`.
