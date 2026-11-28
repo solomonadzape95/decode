@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="DECODE avatar styles: seven cast portrait systems at 28, 32, 40, 64, and 200 pixels."
+    />
+    <title>DECODE — Avatar Style Sheet</title>
+    <style>
+      :root {
+        --dark: #0d1117;
+        --dark-2: #141a22;
+        --surface: #1b222b;
+        --ink: #e9edf3;
+        --ink-soft: #c3cbd6;
+        --muted: #8994a4;
+        --line: rgba(255, 255, 255, 0.1);
+        --paper: #f3eee5;
+        --paper-ink: #211c18;
+        --paper-muted: #6f6253;
+        --paper-line: rgba(33, 28, 24, 0.16);
+        --disc: #efe6d3;
+        --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+        --sans: "Instrument Sans", system-ui, -apple-system, sans-serif;
+        --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--dark);
+        color: var(--ink);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 48px 32px 80px;
+      }
+
+      .kicker {
+        margin: 0 0 10px;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: clamp(44px, 6vw, 70px);
+        font-weight: 400;
+        letter-spacing: -0.02em;
+        line-height: 0.98;
+      }
+
+      h1 em {
+        font-style: italic;
+      }
+
+      .lede {
+        max-width: 720px;
+        margin: 16px 0 34px;
+        color: var(--ink-soft);
+        font-size: 15px;
+        line-height: 1.65;
+      }
+
+      .lede b {
+        color: var(--ink);
+        font-weight: 500;
+      }
+
+      .style-card {
+        overflow: hidden;
+        margin-top: 18px;
+        border: 1px solid var(--line);
+        background: var(--paper);
+        color: var(--paper-ink);
+      }
+
+      .style-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        border-bottom: 1px solid var(--paper-line);
+        padding: 18px 20px 16px;
+      }
+
+      .style-head h2 {
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+      }
+
+      .style-head p {
+        max-width: 62ch;
+        margin: 6px 0 0;
+        color: var(--paper-muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .license {
+        flex: none;
+        color: var(--paper-muted);
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.06em;
+        line-height: 1.5;
+        text-align: right;
+        text-transform: uppercase;
+      }
+
+      .table-scroll {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        min-width: 620px;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        border-bottom: 1px solid var(--paper-line);
+        padding: 12px 16px;
+        text-align: left;
+        vertical-align: middle;
+      }
+
+      thead th {
+        color: var(--paper-muted);
+        font-family: var(--mono);
+        font-size: 9px;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .person {
+        width: 130px;
+        font-family: var(--mono);
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+      }
+
+      .person span {
+        display: block;
+        margin-top: 3px;
+        color: var(--paper-muted);
+        font-size: 9px;
+        font-weight: 400;
+        letter-spacing: 0.04em;
+      }
+
+      .cell {
+        width: 110px;
+      }
+
+      .disc {
+        display: inline-flex;
+        overflow: hidden;
+        width: var(--size);
+        height: var(--size);
+        background: var(--disc);
+        border: 1px solid var(--accent, var(--paper-line));
+        border-radius: 50%;
+        vertical-align: middle;
+      }
+
+      .disc img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: saturate(1.04) contrast(1.02);
+      }
+
+      .disc[data-style="dither"] img {
+        filter: none;
+      }
+
+      .disc[data-style="pixel-art"] img {
+        image-rendering: pixelated;
+      }
+
+      .victim-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1px;
+        background: var(--paper-line);
+      }
+
+      .victim {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        background: var(--paper);
+        padding: 16px;
+      }
+
+      .victim-copy strong {
+        display: block;
+        font-family: var(--mono);
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+      }
+
+      .victim-copy span {
+        display: block;
+        margin-top: 4px;
+        color: var(--paper-muted);
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.05em;
+      }
+
+      .sizes {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-top: 4px;
+      }
+
+      .size-label {
+        width: 26px;
+        color: var(--paper-muted);
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+      }
+
+      .stack-row {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        border-top: 1px solid var(--paper-line);
+        padding: 16px 20px;
+      }
+
+      .stack {
+        display: flex;
+        padding-left: 5px;
+      }
+
+      .stack .disc {
+        margin-left: -5px;
+        border-color: var(--paper);
+      }
+
+      .stack .disc:first-child {
+        margin-left: 0;
+      }
+
+      .fallback {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 64px;
+        height: 64px;
+        background: var(--disc);
+        border: 1px solid var(--paper-line);
+        border-radius: 50%;
+        color: #141718;
+        font-family: var(--mono);
+        font-size: 19px;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+      }
+
+      .stack-copy strong {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      .stack-copy span {
+        display: block;
+        margin-top: 3px;
+        color: var(--paper-muted);
+        font-size: 11px;
+      }
+
+      .notes {
+        margin: 28px 0 0;
+        border-top: 1px solid var(--line);
+        padding-top: 20px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.65;
+      }
+
+      code {
+        color: var(--ink-soft);
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+
+      @media (max-width: 640px) {
+        .wrap {
+          padding: 32px 16px 56px;
+        }
+
+        .style-head {
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .license {
+          text-align: left;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <p class="kicker">DECODE / SYSTEM ART</p>
+      <h1>Avatar <em>style sheet</em></h1>
+      <p class="lede">
+        Seven selectable portrait systems for Maya, Devon, Elena, and Marcus,
+        plus the victim, Julian Ashford. Every row shows the same four seeds at
+        <b>28, 32, 40, and 64 CSS px</b>; the victim is shown at <b>200 px</b>.
+        The build keeps the coloured sets in colour and adds a 1px person-colour
+        ring to every disc. The killer is not marked.
+      </p>
+
+      <section class="style-card">
+        <header class="style-head">
+          <div>
+            <h2>01 / NOTIONISTS</h2>
+            <p>Black ink on paper. The original DECODE cast treatment.</p>
+          </div>
+          <div class="license">CC0 1.0<br />Notionists by Zoish · DiceBear 11.x</div>
+        </header>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Cast</th><th>28 px</th><th>32 px</th><th>40 px</th><th>64 px</th></tr>
+            </thead>
+            <tbody data-style="notionists"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="style-card">
+        <header class="style-head">
+          <div>
+            <h2>02 / PERSONAS</h2>
+            <p>Flat color and simple geometry. The most graphic set.</p>
+          </div>
+          <div class="license">CC BY 4.0<br />Personas by Draftbit · DiceBear 11.x</div>
+        </header>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Cast</th><th>28 px</th><th>32 px</th><th>40 px</th><th>64 px</th></tr>
+            </thead>
+            <tbody data-style="personas"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="style-card">
+        <header class="style-head">
+          <div>
+            <h2>03 / ADVENTURER · DEFAULT</h2>
+            <p>Bold outlines and heavy hair shapes. Reads quickly in a stack.</p>
+          </div>
+          <div class="license">CC BY 4.0<br />Adventurer by Lisa Wischofsky · DiceBear 11.x</div>
+        </header>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Cast</th><th>28 px</th><th>32 px</th><th>40 px</th><th>64 px</th></tr>
+            </thead>
+            <tbody data-style="adventurer"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="style-card">
+        <header class="style-head">
+          <div>
+            <h2>04 / MICAH</h2>
+            <p>Clean half-body portraits with strong silhouettes.</p>
+          </div>
+          <div class="license">CC BY 4.0<br />Avatar Illustration System by Micah Lanier · DiceBear 11.x</div>
+        </header>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Cast</th><th>28 px</th><th>32 px</th><th>40 px</th><th>64 px</th></tr>
+            </thead>
+            <tbody data-style="micah"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="style-card">
+        <header class="style-head">
+          <div>
+            <h2>05 / LORELEI</h2>
+            <p>Fine hand-drawn ink. The closest cousin to the Notionists look.</p>
+          </div>
+          <div class="license">CC0 1.0<br />Lorelei by Lisa Wischofsky · DiceBear 11.x</div>
+        </header>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Cast</th><th>28 px</th><th>32 px</th><th>40 px</th><th>64 px</th></tr>
+            </thead>
+            <tbody data-style="lorelei"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="style-card">
+        <header class="style-head">
+          <div>
+            <h2>06 / PIXEL ART</h2>
+            <p>Retro sprite heads. The most stylised option in the set.</p>
+          </div>
+          <div class="license">CC0 1.0<br />Pixel Art by DiceBear · DiceBear 11.x</div>
+        </header>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Cast</th><th>28 px</th><th>32 px</th><th>40 px</th><th>64 px</th></tr>
+            </thead>
+            <tbody data-style="pixel-art"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="style-card">
+        <header class="style-head">
+          <div>
+            <h2>07 / DITHER</h2>
+            <p>
+              Monochrome halftone made offline from the Lorelei portraits with a
+              4 × 4 Bayer matrix. Static SVG, no runtime dependency.
+            </p>
+          </div>
+          <div class="license">MIT / CC0 base<br />dither-avatar by Maarten Keizer · Lorelei by Lisa Wischofsky</div>
+        </header>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Cast</th><th>28 px</th><th>32 px</th><th>40 px</th><th>64 px</th></tr>
+            </thead>
+            <tbody data-style="dither"></tbody>
+          </table>
+        </div>
+        <div class="stack-row">
+          <span class="fallback">MC</span>
+          <span class="stack-copy">
+            <strong>Missing-image fallback</strong>
+            <span>Mono initials on the same paper disc, at any size.</span>
+          </span>
+        </div>
+      </section>
+
+      <section class="style-card">
+        <header class="style-head">
+          <div>
+            <h2>VICTIM / JULIAN ASHFORD · 200 PX</h2>
+            <p>
+              The same seven style directories, one extra id. Julian is not in
+              the four-person Settings preview grid.
+            </p>
+          </div>
+          <div class="license">seed julian-ashford<br />all seven styles</div>
+        </header>
+        <div class="victim-grid" id="victim-grid"></div>
+      </section>
+
+      <p class="notes">
+        Generated from the DiceBear 11.x HTTP API with
+        <code>size=256&amp;backgroundColor=efe6d3&amp;borderRadius=50</code>.
+        DITHER uses the Lorelei PNG source, a 40 × 40 grid, and
+        <code>#1b1815</code> ink. Files live in
+        <code>casefile/public/art/avatars/&lt;style&gt;/</code> and are committed
+        as SVGs. The app defaults to Adventurer; the full-colour treatment is
+        <code>saturate(1.04) contrast(1.02)</code>. Credits and reproduction
+        commands are in <code>public/art/avatars/README.md</code>; the license
+        ledger is in <code>docs/assets-and-licenses.md</code>.
+      </p>
+    </main>
+
+    <script>
+      const cast = [
+        ["maya", "Maya Chen", "MC"],
+        ["devon", "Devon Reyes", "DR"],
+        ["elena", "Elena Sato", "ES"],
+        ["marcus", "Marcus Vale", "MV"]
+      ];
+      const accents = {
+        maya: "#6f9e8f",
+        devon: "#c58b5a",
+        elena: "#8a7fb0",
+        marcus: "#a56b5c",
+        julian: "#8a8f96"
+      };
+      const sizes = [28, 32, 40, 64];
+      const styles = [
+        ["notionists", "NOTIONISTS"],
+        ["personas", "PERSONAS"],
+        ["adventurer", "ADVENTURER"],
+        ["micah", "MICAH"],
+        ["lorelei", "LORELEI"],
+        ["pixel-art", "PIXEL ART"],
+        ["dither", "DITHER"]
+      ];
+
+      function discFor(style, id, size, alt) {
+        const disc = document.createElement("span");
+        disc.className = "disc";
+        disc.dataset.style = style;
+        disc.style.setProperty("--size", `${size}px`);
+        disc.style.setProperty("--accent", accents[id] || "var(--paper-line)");
+        const img = document.createElement("img");
+        img.src = `../public/art/avatars/${style}/${id}.svg`;
+        img.alt = alt;
+        disc.appendChild(img);
+        return disc;
+      }
+
+      document.querySelectorAll("tbody[data-style]").forEach((body) => {
+        const style = body.dataset.style;
+        for (const [id, name, initials] of cast) {
+          const row = document.createElement("tr");
+          const person = document.createElement("td");
+          person.className = "person";
+          person.textContent = name;
+          const tag = document.createElement("span");
+          tag.textContent = `${id} / ${initials}`;
+          person.appendChild(tag);
+          row.appendChild(person);
+          for (const size of sizes) {
+            const cell = document.createElement("td");
+            cell.className = "cell";
+            cell.appendChild(
+              discFor(style, id, size, `${name}, ${style} style, ${size} pixels`)
+            );
+            row.appendChild(cell);
+          }
+          body.appendChild(row);
+        }
+      });
+
+      const victimGrid = document.getElementById("victim-grid");
+      for (const [style, label] of styles) {
+        const card = document.createElement("div");
+        card.className = "victim";
+        card.appendChild(
+          discFor(style, "julian", 200, `Julian Ashford, ${style} style, 200 pixels`)
+        );
+        const copy = document.createElement("div");
+        copy.className = "victim-copy";
+        const strong = document.createElement("strong");
+        strong.textContent = "JULIAN ASHFORD";
+        const span = document.createElement("span");
+        span.textContent = `${label} / 200 PX`;
+        copy.appendChild(strong);
+        copy.appendChild(span);
+        card.appendChild(copy);
+        victimGrid.appendChild(card);
+      }
+    </script>
+  </body>
+</html>

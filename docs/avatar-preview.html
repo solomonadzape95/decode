@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Signal Lost avatar preview: Notionists by Zoish on the cream paper disc, at 28, 32, 40, and 64 pixels."
+    />
+    <title>Signal Lost — Avatar Preview</title>
+    <style>
+      :root {
+        --dark: #0d1117;
+        --dark-2: #141a22;
+        --ink: #e9edf3;
+        --ink-soft: #c3cbd6;
+        --muted: #8994a4;
+        --line: rgba(255, 255, 255, 0.1);
+        --paper: #f3eee5;
+        --paper-ink: #211c18;
+        --paper-muted: #6f6253;
+        --paper-line: rgba(33, 28, 24, 0.16);
+        --disc: #efe6d3;
+        --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+        --sans: "Instrument Sans", system-ui, -apple-system, sans-serif;
+        --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        background: var(--dark);
+        color: var(--ink);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .wrap {
+        max-width: 1110px;
+        margin: 0 auto;
+        padding: 40px 32px 72px;
+      }
+
+      .kicker {
+        margin: 0 0 8px;
+        color: #78d6c4;
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: var(--serif);
+        font-size: clamp(42px, 6vw, 64px);
+        font-weight: 400;
+        letter-spacing: -0.02em;
+        line-height: 1;
+      }
+
+      h1 em { font-style: italic; }
+
+      .lede {
+        max-width: 690px;
+        margin: 14px 0 32px;
+        color: var(--ink-soft);
+        font-size: 15px;
+        line-height: 1.6;
+      }
+
+      .lede b { color: var(--ink); font-weight: 500; }
+
+      .surface {
+        overflow: hidden;
+        margin-top: 14px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+      }
+
+      .surface-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .surface-head strong {
+        font-family: var(--serif);
+        font-size: 22px;
+        font-weight: 400;
+      }
+
+      .surface-head span {
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.05em;
+      }
+
+      .surface-body {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+        padding: 24px 18px 26px;
+      }
+
+      .dark { background: var(--dark-2); }
+      .paper { background: var(--paper); color: var(--paper-ink); }
+      .paper .surface-head { border-bottom-color: var(--paper-line); }
+      .paper .surface-head span { color: var(--paper-muted); }
+
+      .cell {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        text-align: center;
+      }
+
+      .disc {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--size);
+        height: var(--size);
+        overflow: hidden;
+        border-radius: 50%;
+        background: var(--disc);
+        box-shadow:
+          0 0 0 1px rgba(255, 255, 255, 0.18),
+          0 2px 6px rgba(0, 0, 0, 0.28);
+      }
+
+      .paper .disc {
+        box-shadow:
+          0 0 0 1px rgba(33, 28, 24, 0.22),
+          0 1px 3px rgba(33, 28, 24, 0.12);
+      }
+
+      .disc img { display: block; width: 100%; height: 100%; }
+
+      .cell b { font-size: 13px; font-weight: 500; }
+      .cell span {
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.03em;
+      }
+      .paper .cell span { color: var(--paper-muted); }
+
+      .fallback {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: var(--size);
+        height: var(--size);
+        border-radius: 50%;
+        background: var(--disc);
+        color: #211c18;
+        font-family: var(--mono);
+        font-size: calc(var(--size) * 0.32);
+        font-weight: 500;
+        letter-spacing: 0.02em;
+      }
+
+      .stack-row {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 18px 16px 22px;
+        border-top: 1px solid var(--line);
+      }
+
+      .stack {
+        display: inline-flex;
+        align-items: center;
+        padding-left: 8px;
+      }
+
+      .stack .disc {
+        margin-left: -8px;
+        border: 2px solid var(--dark-2);
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+      }
+
+      .stack-copy { display: grid; gap: 2px; }
+      .stack-copy strong { font-size: 14px; font-weight: 500; }
+      .stack-copy span {
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 10px;
+      }
+
+      .notes {
+        margin-top: 28px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.65;
+      }
+
+      .notes code {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--ink-soft);
+      }
+
+      @media (max-width: 820px) {
+        .surface-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <p class="kicker">Signal Lost · avatar kit</p>
+      <h1>Notionists on <em>paper</em></h1>
+      <p class="lede">
+        DiceBear 11.x Notionists by Zoish, rendered in black ink on the
+        <b>#efe6d3</b> paper disc. One style, four fixed seeds, no runtime API.
+        The same disc bridges the dark messenger and the cream dossier.
+      </p>
+
+      <section class="surface dark">
+        <header class="surface-head">
+          <strong>Dark messenger</strong>
+          <span>28 · 32 · 40 · 64 px</span>
+        </header>
+        <div class="surface-body">
+          <div class="cell" style="--size: 28px">
+            <span class="disc"><img src="../public/art/avatars/notionists/maya.svg" alt="Maya Chen" /></span>
+            <b>Maya Chen</b><span>28 / stack</span>
+          </div>
+          <div class="cell" style="--size: 32px">
+            <span class="disc"><img src="../public/art/avatars/notionists/devon.svg" alt="Devon Reyes" /></span>
+            <b>Devon Reyes</b><span>32 / chat</span>
+          </div>
+          <div class="cell" style="--size: 40px">
+            <span class="disc"><img src="../public/art/avatars/notionists/elena.svg" alt="Elena Sato" /></span>
+            <b>Elena Sato</b><span>40 / DM header</span>
+          </div>
+          <div class="cell" style="--size: 64px">
+            <span class="disc"><img src="../public/art/avatars/notionists/marcus.svg" alt="Marcus Vale" /></span>
+            <b>Marcus Vale</b><span>64 / dossier</span>
+          </div>
+        </div>
+        <div class="stack-row">
+          <span class="stack">
+            <span class="disc" style="--size: 28px"><img src="../public/art/avatars/notionists/maya.svg" alt="" /></span>
+            <span class="disc" style="--size: 28px"><img src="../public/art/avatars/notionists/devon.svg" alt="" /></span>
+            <span class="disc" style="--size: 28px"><img src="../public/art/avatars/notionists/elena.svg" alt="" /></span>
+            <span class="disc" style="--size: 28px"><img src="../public/art/avatars/notionists/marcus.svg" alt="" /></span>
+          </span>
+          <span class="stack-copy">
+            <strong>#offsite-weekend</strong>
+            <span>4 members · stack at 28 px</span>
+          </span>
+        </div>
+      </section>
+
+      <section class="surface paper">
+        <header class="surface-head">
+          <strong>Paper dossier</strong>
+          <span>64 px · paper ring</span>
+        </header>
+        <div class="surface-body">
+          <div class="cell" style="--size: 64px">
+            <span class="disc"><img src="../public/art/avatars/notionists/maya.svg" alt="Maya Chen" /></span>
+            <b>Maya Chen</b><span>Co-founder and CTO</span>
+          </div>
+          <div class="cell" style="--size: 64px">
+            <span class="disc"><img src="../public/art/avatars/notionists/devon.svg" alt="Devon Reyes" /></span>
+            <b>Devon Reyes</b><span>Head of Growth</span>
+          </div>
+          <div class="cell" style="--size: 64px">
+            <span class="disc"><img src="../public/art/avatars/notionists/elena.svg" alt="Elena Sato" /></span>
+            <b>Elena Sato</b><span>Product Designer</span>
+          </div>
+          <div class="cell" style="--size: 64px">
+            <span class="disc"><img src="../public/art/avatars/notionists/marcus.svg" alt="Marcus Vale" /></span>
+            <b>Marcus Vale</b><span>Lead Engineer</span>
+          </div>
+        </div>
+        <div class="stack-row" style="border-top-color: var(--paper-line)">
+          <span class="fallback" style="--size: 64px">MC</span>
+          <span class="stack-copy">
+            <strong style="color: var(--paper-ink)">Missing image fallback</strong>
+            <span style="color: var(--paper-muted)">Mono initials on the same paper disc</span>
+          </span>
+        </div>
+      </section>
+
+      <p class="notes">
+        Generated from the DiceBear 11.x HTTP API with
+        <code>backgroundColor=efe6d3&amp;paperColor=efe6d3&amp;inkColor=1b1815</code>.
+        Files live in <code>casefile/public/art/avatars/notionists/</code> and are
+        committed as SVGs, metadata intact. Notionists by Zoish, CC0 1.0, via
+        DiceBear. The cast is stable; do not randomize seeds at runtime.
+      </p>
+    </main>
+  </body>
+</html>
