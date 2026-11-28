@@ -17,12 +17,17 @@ import type {
   Verdict
 } from "../types";
 import { getAi, mockMode } from "./firebase";
-import { buildSuspectPrompt, getSuspect, guardReply } from "./engine";
+import { getSuspect, guardReply } from "./engine";
+import { formatCaseClock } from "./format";
 import { mockSuspectReply, mockVerdict } from "./mock";
+import { buildSuspectPrompt } from "./prompt";
+import { sanitizeReply } from "./sanitize";
+import { getVoiceFallback } from "./voice";
 
 const SYSTEM_RULES = [
   "You are a character in a murder-mystery investigation game.",
-  "Stay in character. Reply in 2-3 short sentences of dialogue.",
+  "Stay in character. Write only your own chat message, in the first person.",
+  "Never write the investigator's line, another suspect's line, a name prefix, or a stage direction.",
   "Never confess to the murder. Never name another person as the killer.",
   "Never reveal another suspect's private conversation or secret.",
   "Do not invent new names, times, places, or objects. If you do not know something, deflect.",
@@ -30,21 +35,14 @@ const SYSTEM_RULES = [
   "If the investigator presents real evidence, react emotionally, but do not confess."
 ].join("\n");
 
-function turnPrompt(args: {
-  caseFile: CaseFile;
-  suspect: Suspect;
-  thread: Thread;
-  playerText: string;
-  channel: "private" | "group";
-  stageDirection?: string;
-  notebook: Notebook;
-  difficulty?: Difficulty;
-}): string {
-  return buildSuspectPrompt(args);
-}
-
 const CLOUD_MODEL = "gemini-3.5-flash-lite";
 const CHROMIUM_STUB = /On-device model is not available in Chromium/i;
+
+const CLOUD_GENERATION_CONFIG = {
+  temperature: 0.7,
+  maxOutputTokens: 160,
+  stopSequences: ["\nMaya:", "\nDevon:", "\nElena:", "\nMarcus:", "\nDetective:"]
+};
 
 let hybridPromise: Promise<GenerativeModel> | null = null;
 let cloudPromise: Promise<GenerativeModel> | null = null;
@@ -53,15 +51,20 @@ let deviceModelReady: boolean | null = null;
 async function getHybridModel(): Promise<GenerativeModel> {
   if (hybridPromise) return hybridPromise;
 
-  hybridPromise = (async () => {
+  const promise = (async () => {
     const ai = await getAi();
     if (!ai) throw new Error("Firebase AI Logic is not configured.");
 
     return getGenerativeModel(ai, {
-      mode: InferenceMode.PREFER_ON_DEVICE,
+      // Local turns keep the full dossier on the machine. A failed local call
+      // is retried explicitly with the public cloud profile in
+      // generateSuspectReply; prefer-on-device would silently send the dossier
+      // to the cloud instead.
+      mode: InferenceMode.ONLY_ON_DEVICE,
       inCloudParams: {
         model: CLOUD_MODEL,
-        systemInstruction: SYSTEM_RULES
+        systemInstruction: SYSTEM_RULES,
+        generationConfig: CLOUD_GENERATION_CONFIG
       },
       onDeviceParams: {
         createOptions: {
@@ -76,13 +79,18 @@ async function getHybridModel(): Promise<GenerativeModel> {
     });
   })();
 
-  return hybridPromise;
+  hybridPromise = promise;
+  promise.catch(() => {
+    if (hybridPromise === promise) hybridPromise = null;
+  });
+
+  return promise;
 }
 
 async function getCloudModel(): Promise<GenerativeModel> {
   if (cloudPromise) return cloudPromise;
 
-  cloudPromise = (async () => {
+  const promise = (async () => {
     const ai = await getAi();
     if (!ai) throw new Error("Firebase AI Logic is not configured.");
 
@@ -90,12 +98,18 @@ async function getCloudModel(): Promise<GenerativeModel> {
       mode: InferenceMode.ONLY_IN_CLOUD,
       inCloudParams: {
         model: CLOUD_MODEL,
-        systemInstruction: SYSTEM_RULES
+        systemInstruction: SYSTEM_RULES,
+        generationConfig: CLOUD_GENERATION_CONFIG
       }
     });
   })();
 
-  return cloudPromise;
+  cloudPromise = promise;
+  promise.catch(() => {
+    if (cloudPromise === promise) cloudPromise = null;
+  });
+
+  return promise;
 }
 
 function isGoogleChrome(): boolean {
@@ -159,6 +173,27 @@ export interface ReplyResult {
   fallbackReason?: string;
 }
 
+function currentCaseClock(caseFile: CaseFile, thread: Thread): string {
+  const first = thread.messages[0]?.at;
+  if (!first) return caseFile.clockStart ?? "the current case hour";
+  return formatCaseClock(Date.now(), first, caseFile.clockStart);
+}
+
+async function generateRaw(
+  prompt: string,
+  profile: "local" | "cloud"
+): Promise<{ text: string; source: InferenceSource }> {
+  const model =
+    profile === "local" ? await getHybridModel() : await getCloudModel();
+  const result = await model.generateContent(prompt);
+
+  return {
+    text: result.response.text(),
+    source:
+      result.response.inferenceSource === "on_device" ? "ON_DEVICE" : "IN_CLOUD"
+  };
+}
+
 export async function generateSuspectReply(args: {
   caseFile: CaseFile;
   suspect: Suspect;
@@ -168,6 +203,7 @@ export async function generateSuspectReply(args: {
   stageDirection?: string;
   notebook: Notebook;
   difficulty?: Difficulty;
+  currentClock?: string;
 }): Promise<ReplyResult> {
   const start = performance.now();
   const difficulty = args.difficulty ?? "medium";
@@ -188,32 +224,87 @@ export async function generateSuspectReply(args: {
     };
   }
 
-  const prompt = turnPrompt({ ...args, difficulty });
-  const model = deviceModelReady === false ? await getCloudModel() : await getHybridModel();
-  const result = await model.generateContent(prompt);
-  let raw = result.response.text();
-  let source: InferenceSource =
-    result.response.inferenceSource === "on_device" ? "ON_DEVICE" : "IN_CLOUD";
+  const clock =
+    args.currentClock?.trim() ||
+    currentCaseClock(args.caseFile, args.thread);
+  const base = { ...args, difficulty, currentClock: clock };
+
+  let profile: "local" | "cloud" =
+    deviceModelReady === true ? "local" : "cloud";
+  let prompt = buildSuspectPrompt({ ...base, profile });
+  let raw = "";
+  let source: InferenceSource = profile === "local" ? "ON_DEVICE" : "IN_CLOUD";
   let fallbackReason: string | undefined;
 
-  // If the local path is a Chromium stub, retry the exact turn in the cloud
-  // instead of showing the echo as dialogue.
-  if (source === "ON_DEVICE" && CHROMIUM_STUB.test(raw)) {
-    deviceModelReady = false;
-    const cloud = await getCloudModel();
-    const retry = await cloud.generateContent(prompt);
-    raw = retry.response.text();
+  try {
+    const first = await generateRaw(prompt, profile);
+    raw = first.text;
+    source = first.source;
+  } catch (error) {
+    if (profile === "cloud") throw error;
+
+    profile = "cloud";
+    fallbackReason = "local generation failed; retried with cloud public profile";
+    prompt = buildSuspectPrompt({ ...base, profile });
+    const retry = await generateRaw(prompt, "cloud");
+    raw = retry.text;
     source = "IN_CLOUD";
-    fallbackReason = "local model stub; retried in cloud";
   }
 
-  const guarded = guardReply(raw, args.caseFile);
+  // A local model that returns a Chromium stub (or somehow reports cloud
+  // inference) gets one explicit retry with the public cloud profile.
+  if (profile === "local" && (source === "IN_CLOUD" || CHROMIUM_STUB.test(raw))) {
+    deviceModelReady = false;
+    profile = "cloud";
+    fallbackReason = "local model unavailable; retried with cloud public profile";
+    prompt = buildSuspectPrompt({ ...base, profile });
+    const retry = await generateRaw(prompt, "cloud");
+    raw = retry.text;
+    source = "IN_CLOUD";
+  }
+
+  let sanitized = sanitizeReply(raw, args.suspect.name, args.caseFile);
+
+  if (sanitized.failed) {
+    const strictPrompt = `${prompt}\n\nSTRICT OUTPUT: Output only ${args.suspect.name}'s spoken line, no labels, no other speakers, no stage directions.`;
+
+    try {
+      const retry = await generateRaw(strictPrompt, profile);
+      raw = retry.text;
+      source = retry.source;
+      sanitized = sanitizeReply(raw, args.suspect.name, args.caseFile);
+    } catch {
+      // Keep the failed result. The authored fallback below is the floor.
+    }
+  }
+
+  if (sanitized.failed) {
+    return {
+      text: getVoiceFallback(args.suspect.id || args.suspect.name),
+      source,
+      latencyMs: Math.round(performance.now() - start),
+      guardFailed: true,
+      fallbackReason: fallbackReason ?? sanitized.reason
+    };
+  }
+
+  const guarded = guardReply(sanitized.text, args.caseFile);
+
+  if (guarded.failed || !guarded.text.trim()) {
+    return {
+      text: getVoiceFallback(args.suspect.id || args.suspect.name),
+      source,
+      latencyMs: Math.round(performance.now() - start),
+      guardFailed: true,
+      fallbackReason: fallbackReason ?? "reply failed the leak guard"
+    };
+  }
 
   return {
     text: guarded.text,
     source,
     latencyMs: Math.round(performance.now() - start),
-    guardFailed: guarded.failed,
+    guardFailed: false,
     fallbackReason
   };
 }
