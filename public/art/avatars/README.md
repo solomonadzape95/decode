@@ -48,10 +48,11 @@ paper disc, neutral border ring, and fixed geometry come from `src/styles.css`
 and `src/avatars.css`.
 
 Every portrait also carries a 1px person-colour ring drawn inside the disc:
-Maya `#6f9e8f`, Devon `#c58b5a`, Elena `#8a7fb0`, Marcus `#a56b5c`, and Julian
-`#8a8f96`. The ring is applied by `Avatar` from the local path id, so Settings
-previews, the rail, chat, case board, and case-file choices share one treatment.
-It does not signal the killer.
+Maya `#6f9e8f`, Devon `#c58b5a`, Elena `#8a7fb0`, Marcus `#a56b5c`, Priya
+`#6d8ea8`, Rosa `#c97b84`, and Julian `#8a8f96`. The ring is applied by `Avatar`
+from the local path id, so Settings previews, the rail, chat, case board,
+case-file choices, and contact rows share one treatment. It does not signal the
+killer.
 
 ## Style resolution
 
@@ -116,8 +117,8 @@ the same size. The component never fetches a replacement face.
   white and sits outside it.
 - DITHER assets bake the same paper disc and use `#1b1815` halftone ink.
 - No CSS recoloring of faces, status dots, square mugshot crop, or guilt tell.
-  The killer gets no special treatment. Suspects and victim use the same code
-  path; only the id changes the accent colour.
+  The killer gets no special treatment. Suspects, contacts, and victim use the
+  same code path; only the id changes the accent colour.
 
 ## Presentation choices
 
@@ -128,6 +129,11 @@ is carried by the components each set actually has:
   Where the style supports it, they also get visible earrings
   (`earringsProbability=100`), Micah's eyelash eyebrows, and a positive
   expression. No makeup or skin-tone change is used.
+- **Priya and Rosa:** the same female cues, kept distinct from Maya and Elena.
+  Priya reads 41 and boardroom through pulled-back/structured hair, glasses in
+  every style that supports them, a blazer or dark collared top, and a restrained
+  expression. Rosa reads 27 and warm/working-class through loose/curly hair,
+  hoop or stud earrings, warm clothing colours, and an open smile.
 - **Devon and Marcus:** short or bald hair, `facialHairProbability=100` when the
   style has a beard or mustache, and no earrings.
 - **Julian:** the older-CEO read is unchanged: receding/bald hair, beard or
@@ -158,6 +164,8 @@ Notionists also uses `paperColor=efe6d3`, `inkColor=1b1815`, and
 | Elena | `hairVariant=variant28`, `beardProbability=0`, `glassesVariant=variant03`, `glassesProbability=100`, `eyesVariant=variant01`, `eyebrowsVariant=variant01`, `mouthVariant=variant03` |
 | Devon | `hairVariant=variant22`, `beardVariant=variant03`, `beardProbability=100`, `glassesProbability=0` |
 | Marcus | `hairVariant=variant44`, `beardVariant=variant03`, `beardProbability=100`, `glassesProbability=0` |
+| Priya | `hairVariant=variant47`, `beardProbability=0`, `glassesVariant=variant03`, `glassesProbability=100`, `clothesVariant=variant06`, `clothesGraphicProbability=0`, `eyesVariant=variant01`, `eyebrowsVariant=variant01`, `mouthVariant=variant03` |
+| Rosa | `hairVariant=variant02`, `beardProbability=0`, `glassesProbability=0`, `clothesVariant=variant13`, `eyesVariant=variant01`, `eyebrowsVariant=variant01`, `mouthVariant=variant03` |
 | Julian | `hairVariant=variant60`, `beardVariant=variant02`, `beardProbability=100`, `glassesVariant=variant03`, `glassesProbability=100`, `clothesVariant=variant06`, `clothesGraphicProbability=0` |
 
 ### Personas
