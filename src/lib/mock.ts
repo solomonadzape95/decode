@@ -258,6 +258,40 @@ export function mockVerdict(
     missed.push("You did not submit a closing statement.");
   }
 
+  // Procedural evidence gate. Signal Lost requires Priya's bridge record even
+  // when the photo and the audit are correct; the alibi is a separate proof.
+  const requiredExhibits = caseFile.requiredEvidence ?? [];
+  const missingRequiredEvidence = requiredExhibits.filter(
+    (id) => !accusation.evidenceIds.includes(id)
+  );
+
+  if (missingRequiredEvidence.length > 0) {
+    const missingLabels = missingRequiredEvidence.map(
+      (id) => caseFile.clues.find((clue) => clue.id === id)?.label ?? id
+    );
+    missed.push(
+      "Maya's alibi was never verified — Priya Raman's Satcom bridge record was never entered."
+    );
+    for (const label of missingLabels) {
+      missed.push(`Required evidence missing: ${label}.`);
+    }
+    return {
+      outcome: "CHARGES DISMISSED",
+      headline: "THE ALIBI WAS NEVER VERIFIED",
+      summary:
+        "The bridge record was never entered. Without Priya Raman's Satcom record, Maya's alibi is unverified and the timeline does not close. The review cannot proceed on the photo and the audit alone.",
+      gotRight,
+      missed,
+      trueTimeline: caseFile.truth.timeline,
+      logicScore: Math.max(
+        0,
+        logicScore - missingRequiredEvidence.length * 10
+      ),
+      source: "SCRIPTED",
+      latencyMs
+    };
+  }
+
   const summary =
     outcome === "CASE CLOSED"
       ? `The file holds. ${caseFile.truth.reveal}`

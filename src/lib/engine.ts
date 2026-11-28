@@ -2,10 +2,12 @@ import type {
   Accusation,
   CaseFile,
   Clue,
+  Contact,
   Difficulty,
   Message,
   Notebook,
   Suspect,
+  SuspectClaim,
   Thread
 } from "../types";
 
@@ -100,7 +102,13 @@ export function createInitialThreads(caseFile: CaseFile): Thread[] {
 
 export function createInitialNotebook(caseFile: CaseFile): Notebook {
   const free = caseFile.clues.filter(
-    (clue) => !clue.unlock.askAbout?.length && !clue.unlock.replyMentions?.length
+    (clue) =>
+      !clue.unlock.suspectId &&
+      !clue.unlock.contactId &&
+      !clue.unlock.requiresGroupMember &&
+      !clue.unlock.requiresContact &&
+      !clue.unlock.askAbout?.length &&
+      !clue.unlock.replyMentions?.length
   );
   return {
     clues: free.map((clue) => clue.id),
@@ -111,6 +119,26 @@ export function createInitialNotebook(caseFile: CaseFile): Notebook {
 
 export function getSuspect(caseFile: CaseFile, id: string): Suspect | undefined {
   return caseFile.suspects.find((suspect) => suspect.id === id);
+}
+
+export function getContact(
+  contacts: Contact[],
+  id: string
+): Contact | undefined {
+  return contacts.find((contact) => contact.id === id);
+}
+
+/**
+ * Resolve a speaker by id. Contacts and suspects share a namespace, but the
+ * return kind tells callers which fields are safe (`sheet` only exists on a
+ * suspect).
+ */
+export function getPerson(
+  caseFile: CaseFile,
+  contacts: Contact[],
+  id: string
+): Suspect | Contact | undefined {
+  return getSuspect(caseFile, id) ?? getContact(contacts, id);
 }
 
 export function getClue(caseFile: CaseFile, id: string): Clue | undefined {
@@ -191,43 +219,146 @@ export interface Discovery {
   contradictions: string[];
 }
 
+export type ContactStatus = "hidden" | "request" | "dm" | "group";
+
+export interface DiscoverOptions {
+  /** Where the exchange happened. Private DMs respect `dmAllowed: false`. */
+  channel?: "private" | "group";
+  /** Contact ids currently in the group. Required for `requiresGroupMember`. */
+  groupMemberIds?: string[];
+  /** Contact discovery state, used by `requiresContact`. */
+  contactStates?: Record<string, ContactStatus>;
+}
+
+function contactStatusAccepted(status: ContactStatus): boolean {
+  return status === "dm" || status === "group";
+}
+
+function groupMemberIdsFor(options: DiscoverOptions): string[] {
+  if (options.groupMemberIds) return options.groupMemberIds;
+  return Object.entries(options.contactStates ?? {})
+    .filter(([, status]) => status === "group")
+    .map(([id]) => id);
+}
+
+/**
+ * Can this speaker unlock this exhibit right now?
+ *
+ * Ownership is strict: a contact only unlocks its own `clueIds`, and a suspect
+ * never unlocks a contact-owned exhibit. Priya's bridge record is fail-closed:
+ * it needs her in `groupMemberIds` (or `contactStates.priya === "group"`) and
+ * refuses a private DM. Exposed so the UI can gate its "force the planned
+ * clue" fallback instead of bypassing `discover`.
+ */
+export function canUnlockClue(
+  clue: Clue,
+  responderId: string,
+  playerText: string,
+  replyText: string,
+  contacts: Contact[] = [],
+  options: DiscoverOptions = {}
+): boolean {
+  const unlock = clue.unlock;
+  const responderContact = getContact(contacts, responderId);
+  const contactOwnerId =
+    unlock.contactId ??
+    (unlock.suspectId ? getContact(contacts, unlock.suspectId)?.id : undefined);
+
+  if (contactOwnerId) {
+    if (!responderContact || responderContact.id !== contactOwnerId) return false;
+    if (!responderContact.clueIds.includes(clue.id)) return false;
+    if (
+      unlock.requiresGroupMember &&
+      !groupMemberIdsFor(options).includes(unlock.requiresGroupMember)
+    ) {
+      return false;
+    }
+    if (unlock.dmAllowed === false && options.channel === "private") return false;
+    if (unlock.requiresContact) {
+      const status = options.contactStates?.[responderContact.id];
+      if (status) {
+        if (!contactStatusAccepted(status)) return false;
+        if (unlock.requiresContact === "in_group" && status !== "group") {
+          return false;
+        }
+      }
+      // No state supplied: the contact is already speaking, so the DM or join
+      // has happened. Treat the exhibit as available.
+    }
+  } else {
+    // Suspect-owned exhibit: a contact never unlocks it.
+    if (responderContact) return false;
+    if (unlock.suspectId && unlock.suspectId !== responderId) return false;
+  }
+
+  if (unlock.auto === true) return true;
+
+  const player = playerText.toLowerCase();
+  const reply = replyText.toLowerCase();
+  const asks = unlock.askAbout ?? [];
+  const mentions = unlock.replyMentions ?? [];
+  if (asks.length > 0 && !asks.some((k) => player.includes(k.toLowerCase()))) {
+    return false;
+  }
+
+  // If the clue explicitly requires a reply keyword, honour it. Otherwise a
+  // correctly-directed question is enough; the authored clue is the record.
+  if (
+    mentions.length > 0 &&
+    !mentions.some((k) => reply.includes(k.toLowerCase()))
+  ) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Log clues and claims for one exchange.
+ *
+ * The first five arguments are the original Signal Lost contract. Contacts are
+ * opt-in: when `contacts` is omitted, behavior is exactly the suspect-only
+ * engine.
+ */
 export function discover(
   caseFile: CaseFile,
   notebook: Notebook,
-  suspectId: string,
+  responderId: string,
   playerText: string,
-  replyText: string
+  replyText: string,
+  contacts: Contact[] = [],
+  options: DiscoverOptions = {}
 ): Discovery {
   const player = playerText.toLowerCase();
   const reply = replyText.toLowerCase();
+  const channel = options.channel;
   const newClues: string[] = [];
   const newClaims: string[] = [];
 
   for (const clue of caseFile.clues) {
     if (notebook.clues.includes(clue.id)) continue;
-    const unlock = clue.unlock;
-    if (unlock.suspectId && unlock.suspectId !== suspectId) continue;
-
-    const asks = unlock.askAbout ?? [];
-    const mentions = unlock.replyMentions ?? [];
-    const askMatch = asks.length === 0 || asks.some((k) => player.includes(k.toLowerCase()));
-    if (!askMatch) continue;
-
-    // If the clue explicitly requires a reply keyword, honour it. Otherwise a
-    // correctly-directed question is enough; the authored clue is the record.
-    if (mentions.length > 0 && !mentions.some((k) => reply.includes(k.toLowerCase()))) {
+    if (
+      !canUnlockClue(
+        clue,
+        responderId,
+        playerText,
+        replyText,
+        contacts,
+        options
+      )
+    ) {
       continue;
     }
     newClues.push(clue.id);
   }
 
-  const suspect = getSuspect(caseFile, suspectId);
-  if (suspect) {
-    for (const claim of suspect.claims) {
+  const person = getPerson(caseFile, contacts, responderId);
+  if (person) {
+    for (const claim of person.claims) {
       if (notebook.claims.includes(claim.id)) continue;
+      if (channel === "group" && claim.privateOnly) continue;
       if (!claim.topicKeywords.some((k) => player.includes(k.toLowerCase()))) continue;
 
-      // Only log the claim when the suspect actually says it. Asking about
+      // Only log the claim when the speaker actually says it. Asking about
       // the lock log should not put a confession in someone else's mouth.
       // Prefer the hand-authored reply keywords for the claims that matter;
       // otherwise derive them from the claim text.
@@ -274,10 +405,21 @@ export function mergeDiscovery(notebook: Notebook, discovery: Discovery): Notebo
   };
 }
 
-export function getClaim(caseFile: CaseFile, id: string) {
+export function getClaim(
+  caseFile: CaseFile,
+  id: string,
+  contacts: Contact[] = []
+):
+  | { suspect: Suspect; claim: SuspectClaim }
+  | { contact: Contact; claim: SuspectClaim }
+  | null {
   for (const suspect of caseFile.suspects) {
     const claim = suspect.claims.find((item) => item.id === id);
     if (claim) return { suspect, claim };
+  }
+  for (const contact of contacts) {
+    const claim = contact.claims.find((item) => item.id === id);
+    if (claim) return { contact, claim };
   }
   return null;
 }
@@ -427,7 +569,8 @@ function victimNameVariants(name: string): string[] {
 
 export function guardReply(
   text: string,
-  caseFile?: CaseFile
+  caseFile?: CaseFile,
+  contacts: Contact[] = []
 ): { text: string; failed: boolean } {
   const clean = text.trim().replace(/^["']|["']$/g, "");
   const spoken = clean
@@ -459,7 +602,12 @@ export function guardReply(
 
     const victimObjects = ["him", "her", "them", ...victimVariants].join("|");
 
-    for (const person of caseFile.suspects) {
+    const people = [
+      ...caseFile.suspects,
+      ...(caseFile.contacts ?? []),
+      ...contacts
+    ];
+    for (const person of people) {
       for (const variant of nameVariants(person.name)) {
         patterns.push(
           new RegExp(

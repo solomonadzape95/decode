@@ -151,9 +151,9 @@ export const signalLost: CaseFile = {
       ],
       persona: {
         voice:
-          "Clipped, technical, controlled. She answers with exact numbers and timestamps when she is frightened. She does not raise her voice.",
+          "Clipped, technical, controlled. Frightened, she gets more exact: times, numbers, document names. She never raises her voice.",
         tell:
-          "When she lies, she corrects small details that do not matter. When she is cornered, she goes silent for a beat."
+          "When she lies, she corrects a time that didn't need correcting. When she is cornered, she goes silent for a beat, then hands over the document."
       },
       sheet: {
         coverStory:
@@ -170,10 +170,11 @@ export const signalLost: CaseFile = {
           "Devon was not in his room; he came back through the front door around midnight, soaked."
         ],
         deflects: [
-          "I was on the phone with Priya.",
-          "Julian and I had an agreement.",
-          "Ask Marcus about the lock system.",
-          "I'm not going to speculate about my co-founder's death."
+          "I was on the phone with Priya. 11:30 to 11:51. Ask her.",
+          "That's not what I said. Read it again.",
+          "Julian and I had an agreement. The paperwork will show that.",
+          "Ask Marcus about the lock system. He built it.",
+          "I'm not guessing about how my co-founder died. Ask me something I can answer."
         ],
         pressureReaction:
           "If pressed without evidence, stay calm and give exact times. If asked for the cap table or the board memo, hand it over and admit the dilution; you are angry, not ashamed. If asked about Slack or the workspace archive, send the recovered DM; you want Marcus's lie on the record. If asked about the lock bridge or the admin token, pull the root audit and point at Marcus's token. Do not confess.",
@@ -198,7 +199,7 @@ export const signalLost: CaseFile = {
         ],
         crackClueId: "cap-table",
         crackReaction:
-          "Fine. Julian was diluting me. Thirty point nine to nineteen point four, after everything I built. I was furious. I was also on the phone with Priya until 11:51, and I never went near that deck.",
+          "Fine. Julian was cutting my stake. 30.9 to 19.4, after everything I built. I was furious. I was also on the phone with Priya till 11:51, and I never went near that deck.",
         deletedSlip: "I should have blocked the close when I had the—"
       },
       claims: [
@@ -206,7 +207,7 @@ export const signalLost: CaseFile = {
           id: "maya-call",
           slot: at("11:18 PM"),
           time: "11:30–11:51 PM",
-          text: "I was on the phone with Priya Raman, our lead investor, from 11:30 until 11:51. I was in my room with the door closed.",
+          text: "I was on the phone with Priya Raman, our lead investor. 11:30 to 11:51. In my room. Door closed.",
           topicKeywords: ["call", "phone", "priya", "alibi", "where were you"],
           replyKeywords: ["call", "phone", "priya", "room", "11:30", "11:51"]
         },
@@ -214,7 +215,7 @@ export const signalLost: CaseFile = {
           id: "maya-archive",
           slot: at("6:57 PM"),
           time: "6:57 PM",
-          text: "I pulled the workspace archive before it locked us out. Marcus deleted a DM from Julian last night.",
+          text: "I pulled the workspace archive before it locked us out. Marcus deleted a DM from Julian last night. I have it.",
           topicKeywords: ["slack", "deleted", "archive", "message", "dm", "workspace"],
           replyKeywords: [
             "slack",
@@ -230,7 +231,7 @@ export const signalLost: CaseFile = {
           id: "maya-denial",
           slot: at("6:57 PM"),
           time: "9:12 PM",
-          text: "The cap table was fine. Julian and I had an agreement about the recapitalization.",
+          text: "The cap table was fine. Julian and I had an agreement about the recapitalization. I wasn't going to blow up the close over it.",
           topicKeywords: [
             "cap table",
             "equity",
@@ -250,12 +251,29 @@ export const signalLost: CaseFile = {
             "agreement",
             "fine"
           ]
+        },
+        {
+          id: "maya-sound",
+          slot: at("11:40 PM"),
+          time: "11:40:31 PM",
+          text: "At 11:40:31 I heard a thud on the call. Priya said it was wind. I didn't check. I should have.",
+          topicKeywords: [
+            "sound",
+            "11:40",
+            "thud",
+            "call",
+            "priya",
+            "heard",
+            "wind"
+          ],
+          replyKeywords: ["sound", "thud", "heard", "wind", "11:40"],
+          privateOnly: true
         }
       ],
       openingLine:
-        "You're the Ops lead. Good. I need you to keep this channel together until the road opens.",
+        "Ops lead. Good. Board package is open on my laptop. Keep them off it. Hold this channel till the road opens. Please.",
       groupOpeningLine:
-        "I've exported the lock log. The back door opened from inside at 11:42. I'm not saying what that means yet."
+        "I pulled the lock log. Back door opened from the inside at 11:42. Not saying what that means yet."
     },
     {
       id: "devon",
@@ -277,7 +295,7 @@ export const signalLost: CaseFile = {
         voice:
           "Fast, funny, fills silences. He calls the investigator 'boss' when he's nervous. He over-explains the small stuff.",
         tell:
-          "When he lies, he makes a joke. When he's scared, the joke lands wrong."
+          "When he lies, he makes a joke and adds a detail nobody asked for. When he's scared, the joke lands wrong."
       },
       sheet: {
         coverStory:
@@ -295,10 +313,10 @@ export const signalLost: CaseFile = {
           "You scraped your palm on the guardrail walking uphill; that is the bruise on your hand."
         ],
         deflects: [
-          "I was in my room, boss.",
-          "You think I killed Julian? I sell software, I don't push people down stairs.",
-          "Ask Marcus. He's the one with the lock app.",
-          "I was asleep. I sleep like a rock."
+          "in my room, boss. drink, storm, bed. never left the cabin.",
+          "you think I killed Julian? I sell software. I don't push people down stairs.",
+          "ask Marcus. he's the one with the lock app.",
+          "I was asleep. slept like a rock. ask my ex, she'll tell you."
         ],
         pressureReaction:
           "If pressed without evidence, joke and redirect to Marcus or the lock log. If asked directly about the bar or the receipt, admit you were at The Hollow Pine and hand over the receipt; you are embarrassed, not guilty. If asked about Julian's last call or voicemail, admit you missed it and play it. Insist you paid at 11:26 and walked uphill for half an hour. Do not confess.",
@@ -318,7 +336,7 @@ export const signalLost: CaseFile = {
         ],
         crackClueId: "bar-receipt",
         crackReaction:
-          "Okay. Okay. I was at the Hollow Pine. A recruiter from Vantage. I paid at 11:26 and walked back up the hill in the rain. Check the receipt. I got in around midnight and I never went near the deck.",
+          "okay okay. I was at the Hollow Pine. a recruiter from Vantage. paid at 11:26. walked back up in the rain. check the receipt. got in around midnight. never went near the deck, boss.",
         deletedSlip: "If Julian knew I was interviewing, he'd have—"
       },
       claims: [
@@ -326,7 +344,7 @@ export const signalLost: CaseFile = {
           id: "devon-room",
           slot: at("10:41 PM"),
           time: "10:30 PM–12:00 AM",
-          text: "I was in my room from 10:30. I had a drink, watched the storm, and went to bed. I never left the cabin.",
+          text: "in my room from 10:30. had a drink, watched the storm, went to bed. never left the cabin, boss.",
           topicKeywords: [
             "room",
             "where were you",
@@ -348,7 +366,7 @@ export const signalLost: CaseFile = {
           id: "devon-bar",
           slot: at("11:18 PM"),
           time: "11:18–11:26 PM",
-          text: "Okay. I was at the Hollow Pine. A recruiter from Vantage. That's why I lied.",
+          text: "okay okay. I was at the bar. the Hollow Pine. a recruiter from Vantage. that's why I lied, boss.",
           topicKeywords: [
             "bar",
             "hollow pine",
@@ -370,7 +388,7 @@ export const signalLost: CaseFile = {
           id: "devon-voicemail",
           slot: at("11:18 PM"),
           time: "11:36 PM",
-          text: "Julian called me at 11:36 and left a voicemail. I didn't answer because I was... out.",
+          text: "Julian called at 11:36. left a voicemail. I didn't answer because I was— out.",
           topicKeywords: [
             "voicemail",
             "missed call",
@@ -384,14 +402,38 @@ export const signalLost: CaseFile = {
           id: "devon-marcus",
           slot: at("6:57 PM"),
           time: "9:40 PM",
-          text: "Marcus was quiet after Julian pulled him aside at dinner. He kept saying Julian couldn't take what he'd built.",
+          text: "Marcus went quiet after Julian pulled him aside at dinner. kept saying Julian couldn't take what he built.",
           topicKeywords: ["marcus", "board memo", "angry", "dinner", "argument"],
           replyKeywords: ["marcus", "quiet", "angry", "dinner", "shares", "board"]
+        },
+        {
+          id: "devon-denial",
+          slot: at("7:14 AM"),
+          time: "7:14:40 AM",
+          text: "the Hollow Pine? never heard of it, boss",
+          topicKeywords: ["hollow pine", "bar", "denial", "never", "rosa"],
+          replyKeywords: ["never heard", "never heard of it", "the hollow pine?"],
+          privateOnly: true
+        },
+        {
+          id: "devon-rosa",
+          slot: at("7:15 AM"),
+          time: "7:15 AM",
+          text: "okay okay. Rosa poured the drinks. I was at the Hollow Pine. told you already, boss",
+          topicKeywords: [
+            "rosa",
+            "bar",
+            "hollow pine",
+            "drinks",
+            "bartender"
+          ],
+          replyKeywords: ["rosa", "bar", "drinks", "poured"]
         }
       ],
-      openingLine: "Boss. Thank God. Tell me you're getting us out of here.",
+      openingLine:
+        "boss. thank god. I'm in the bathroom. don't tell the group. tell me you're getting us out of here.",
       groupOpeningLine:
-        "Okay, this is not funny anymore. The road is gone, the cell is gone, and Julian is... I can't even say it."
+        "okay. this isn't funny anymore. road's gone, cell's gone, and Julian is— I can't. sorry."
     },
     {
       id: "elena",
@@ -413,7 +455,7 @@ export const signalLost: CaseFile = {
         voice:
           "Soft, precise, stops herself mid-sentence. She notices light and angles. When she is scared, she describes the room instead of the people.",
         tell:
-          "When she lies, she looks at the window. When she tells the truth, she whispers."
+          "When she lies, she describes the room instead of herself. When she tells the truth, she stops mid-sentence."
       },
       sheet: {
         coverStory:
@@ -430,10 +472,10 @@ export const signalLost: CaseFile = {
           "Maya was on the phone in her room; you could hear her voice through the wall until almost midnight."
         ],
         deflects: [
-          "I was in my room.",
-          "I don't like to speculate.",
-          "The storm was very loud. I didn't see anything.",
-          "Please don't make me say something I'm not sure of."
+          "I was in my room. headphones on. I'm sorry.",
+          "the storm was loud. the glass was bright. I didn't see anything.",
+          "I don't like to guess. I'm sorry.",
+          "please don't make me say something I'm not sure of. I'm not— I'm not good at this."
         ],
         pressureReaction:
           "If asked about the photo without evidence, deny and change the subject. If the investigator points out the gap between the 11:40 photo and the 11:42 lock entry, or shows the admin audit, admit you took the photo and send it. If shown the photo, identify Marcus in the glass and start to shake. Do not confess.",
@@ -453,7 +495,7 @@ export const signalLost: CaseFile = {
         ],
         crackClueId: "admin-token",
         crackReaction:
-          "The audit... that's why the log says 11:42. I took a photo at 11:40. Marcus was behind Julian in the glass. I didn't say anything because he knew I was awake.",
+          "the audit. he rewrote it. that's why the log says 11:42. I took a photo at 11:40. Marcus was behind Julian. in the glass. I didn't say anything because he knew I was awake.",
         deletedSlip: "I was in my room. I didn't take any—"
       },
       claims: [
@@ -461,7 +503,7 @@ export const signalLost: CaseFile = {
           id: "elena-room",
           slot: at("10:41 PM"),
           time: "11:15 PM",
-          text: "I went to my room at 11:15. I put my headphones on and tried to sleep. I didn't see anything.",
+          text: "I went to my room at 11:15. headphones on. tried to sleep. I didn't see anything.",
           topicKeywords: [
             "room",
             "where were you",
@@ -483,7 +525,7 @@ export const signalLost: CaseFile = {
           id: "elena-photo",
           slot: at("11:40 PM"),
           time: "11:40 PM",
-          text: "I took a photo at 11:40. There's a reflection in the glass. Marcus is behind Julian.",
+          text: "I took a photo at 11:40. there's a reflection in the glass. Marcus is behind Julian.",
           topicKeywords: [
             "photo",
             "picture",
@@ -508,7 +550,7 @@ export const signalLost: CaseFile = {
           id: "elena-marcus",
           slot: at("11:40 PM"),
           time: "11:40 PM",
-          text: "Marcus was on the deck. I saw him in the glass behind Julian. He looked toward me after Julian fell.",
+          text: "Marcus was on the deck. I saw his reflection in the glass. behind Julian. he looked toward me after Julian fell.",
           topicKeywords: [
             "marcus",
             "deck",
@@ -525,14 +567,32 @@ export const signalLost: CaseFile = {
           id: "elena-maya",
           slot: at("11:18 PM"),
           time: "11:30–11:51 PM",
-          text: "I could hear Maya on the phone through the wall until almost midnight. She wasn't on the deck.",
+          text: "I could hear Maya through the wall. on the phone. until almost midnight. she wasn't on the deck.",
           topicKeywords: ["maya", "call", "phone", "alibi", "wall"],
           replyKeywords: ["maya", "phone", "wall", "call", "midnight"]
+        },
+        {
+          id: "elena-saw",
+          slot: at("7:21 AM"),
+          time: "7:21 AM",
+          text: "I saw someone behind Julian. I typed it. then I deleted it. sorry.",
+          topicKeywords: [
+            "saw",
+            "someone",
+            "behind",
+            "typed",
+            "deleted",
+            "half",
+            "sentence"
+          ],
+          replyKeywords: ["saw someone", "behind", "typed", "deleted"],
+          privateOnly: true
         }
       ],
-      openingLine: "Hi. I'm sorry. I don't know what to do with my hands.",
+      openingLine:
+        "hi. sorry. I can't say this in the group. he's right there. I don't know what to do with my hands.",
       groupOpeningLine:
-        "I keep thinking about the stairs. The light on the glass this morning... I'm sorry. I'm not making sense."
+        "the light on the glass this morning. I keep thinking about the stairs. sorry. I'm not— I'm not making sense."
     },
     {
       id: "marcus",
@@ -554,7 +614,7 @@ export const signalLost: CaseFile = {
         voice:
           "Measured, precise, a little superior. He explains systems when he is nervous. He never raises his voice.",
         tell:
-          "When he lies, he gives too much technical detail. When he is cornered, he goes very still."
+          "When he lies, he gives too much technical detail. When he is cornered, he repeats the same claim word for word and stops replying."
       },
       sheet: {
         coverStory:
@@ -571,10 +631,10 @@ export const signalLost: CaseFile = {
           "Devon was out at the bar; you saw him leave at 10:41 and come back around midnight."
         ],
         deflects: [
-          "I was asleep.",
-          "The lock log is clean.",
-          "The storm causes false events all the time.",
-          "You should be talking to Maya. She had the most to lose."
+          "I was asleep. I took a sleeping pill at 10:45 and I didn't leave my room.",
+          "The lock log is clean. If it says 11:42, the system recorded it.",
+          "The storm causes false events. The bridge resyncs after a voltage drop.",
+          "You should be talking to Maya. She had the most to lose, and she controls the board folder."
         ],
         pressureReaction:
           "If pressed without evidence, stay calm and technical; blame storm faults or a bridge sync error. If shown the smart-lock export, say the 11:42 entry is a routine inside release and you were asleep. If shown the admin audit, admit you used the token to 'sync the clock' and deny rewriting the event. If shown the photo, call it a trick of the glass and go quiet. Never confess.",
@@ -599,7 +659,7 @@ export const signalLost: CaseFile = {
         ],
         crackClueId: "admin-token",
         crackReaction:
-          "That audit is mine. I used the admin token to sync the bridge clock, nothing else. The 11:42 entry is real. I was in my room when Julian fell.",
+          "Those entries are mine. I used the admin token to sync the bridge clock. Nothing else. The 11:42 entry is real. I was in my room when Julian fell.",
         deletedSlip: "I was asleep. The log can't prove I—"
       },
       claims: [
@@ -607,7 +667,7 @@ export const signalLost: CaseFile = {
           id: "marcus-sleep",
           slot: at("10:41 PM"),
           time: "10:45 PM",
-          text: "I took a sleeping pill at 10:45. I didn't leave my room until I heard Elena scream.",
+          text: "I took a sleeping pill at 10:45. I didn't leave my room until Elena screamed.",
           topicKeywords: [
             "sleep",
             "sleeping pill",
@@ -630,7 +690,7 @@ export const signalLost: CaseFile = {
           id: "marcus-log",
           slot: at("11:40 PM"),
           time: "11:42 PM",
-          text: "The lock log is clean. If it says 11:42, the system recorded it. I don't touch the bridge anymore.",
+          text: "The lock log is clean. If it says 11:42, that's the system. I don't touch the bridge anymore.",
           topicKeywords: [
             "lock",
             "log",
@@ -656,7 +716,7 @@ export const signalLost: CaseFile = {
           id: "marcus-token",
           slot: at("11:40 PM"),
           time: "11:42 PM",
-          text: "The 11:42 entry is real. My token only synced the clock. Anyone on the bridge team could have used it.",
+          text: "The 11:42 entry is real. My token synced the clock. That's it. Anyone on the bridge team could have used it.",
           topicKeywords: [
             "admin token audit",
             "root audit",
@@ -675,7 +735,7 @@ export const signalLost: CaseFile = {
           id: "marcus-photo",
           slot: at("11:40 PM"),
           time: "11:40 PM",
-          text: "That's a reflection. It could be anyone. The glass distorts everything.",
+          text: "That's a reflection. Could be anyone. The glass distorts everything.",
           topicKeywords: ["photo", "picture", "11:40", "reflection", "glass"],
           replyKeywords: ["reflection", "glass", "photo", "anyone", "distorts"]
         },
@@ -683,7 +743,7 @@ export const signalLost: CaseFile = {
           id: "marcus-motive",
           slot: at("6:57 PM"),
           time: "9:57 PM",
-          text: "Fine. Julian was going to fire me and take my unvested shares. I was angry. That doesn't make me a killer.",
+          text: "Fine. Julian was going to fire me and claw back my unvested shares. I was angry. That doesn't make me a killer.",
           topicKeywords: [
             "board memo",
             "shares",
@@ -704,12 +764,36 @@ export const signalLost: CaseFile = {
             "angry",
             "memo"
           ]
+        },
+        {
+          id: "marcus-priya",
+          slot: at("7:10 AM"),
+          time: "7:10 AM",
+          text: "Priya's fund flagged my admin access. Julian called it a security review. That's how it got into Annex B.",
+          topicKeywords: [
+            "priya",
+            "diligence",
+            "security review",
+            "admin access",
+            "annex",
+            "flag"
+          ],
+          replyKeywords: ["priya", "flag", "review", "annex", "access"]
+        },
+        {
+          id: "marcus-asleep",
+          slot: at("7:04 AM"),
+          time: "7:04:12 AM",
+          text: "I was asleep the whole night. Ask anyone.",
+          topicKeywords: ["asleep", "whole night", "alibi", "anyone", "room"],
+          replyKeywords: ["asleep", "whole night", "anyone"],
+          privateOnly: true
         }
       ],
       openingLine:
-        "I'm here. I'm the one who built the cabin system, so if you need the logs, I can walk you through them.",
+        "I built the cabin system. The front-end export isn't the whole log. I'd rather you heard that from me.",
       groupOpeningLine:
-        "Before anyone panics: the lock bridge is on a separate battery. I can pull the door history. I just need a minute."
+        "Nobody panic. The lock bridge is on a separate battery. I can pull the door history. Give me a minute."
     }
   ],
   clues: [
@@ -750,7 +834,7 @@ export const signalLost: CaseFile = {
         "The smart-lock export is on the table. React to the 11:42 entry. If you are Marcus, stay calm and technical: call it a routine inside release or a storm fault. Do not confess.",
       groupReaction: {
         suspectId: "maya",
-        line: "That export is the front-end view. It doesn't show admin writes. I can pull the root audit."
+        line: "That's the front-end view. It doesn't show admin writes. I can pull the root audit."
       }
     },
     {
@@ -778,7 +862,7 @@ export const signalLost: CaseFile = {
         "Maya's voice note is playing. React to what it reveals about the board package. If you are Maya, explain that the package contains the dilution and Marcus's termination, and that you were trying to protect the company. Do not confess.",
       groupReaction: {
         suspectId: "marcus",
-        line: "She's been on that laptop since dawn."
+        line: "She's been on that laptop since dawn. I'd ask what's open."
       }
     },
     {
@@ -843,7 +927,7 @@ export const signalLost: CaseFile = {
         "The Series A cap table is on the table, Annex B open. React to what it says about Julian's plans for the team. If you are Maya, admit your anger but hold to your call with Priya until 11:51. Do not confess.",
       groupReaction: {
         suspectId: "marcus",
-        line: "That annex was confidential."
+        line: "That annex was confidential. It still is."
       }
     },
     {
@@ -898,7 +982,7 @@ export const signalLost: CaseFile = {
         "The recovered leadership DM is on the table. React to the deleted message. If you are Marcus, admit you were angry about the board memo, but say Julian was firing you over a security review, not stealing from you. Do not confess.",
       groupReaction: {
         suspectId: "maya",
-        line: "I pulled it before the workspace locked us out. Marcus, you deleted that."
+        line: "I pulled it before the workspace locked us out. Marcus. You deleted that."
       }
     },
     {
@@ -956,7 +1040,7 @@ export const signalLost: CaseFile = {
         "The Hollow Pine receipt is on the table. React to being caught in a lie. If you are Devon, admit you met a recruiter from Vantage and lied because you didn't want the team to know. Insist you paid at 11:26 and walked uphill for half an hour. Do not confess to murder.",
       groupReaction: {
         suspectId: "maya",
-        line: "You were at a bar? In this storm?"
+        line: "You were at a bar. In this storm."
       }
     },
     {
@@ -968,14 +1052,14 @@ export const signalLost: CaseFile = {
         "Julian's last voicemail, left on Devon's phone at 11:36 PM. He says the board memo goes out Monday, that Marcus will not take it well, and that Devon should keep the cap table quiet until the signature.",
       source: "Devon's phone · 11:36 PM",
       transcript:
-        "Devon. It's Julian. 11:36. The board memo goes out Monday. Marcus is going to take it badly — the security review, the shares, all of it. Keep the cap table quiet until the signature. I'll handle him Monday. Call me.",
+        "Devon. It's Julian. 11:36. The board memo goes out Monday. Marcus is going to take it badly. The security review, the shares, all of it. Keep the cap table quiet until the signature. I'll handle him Monday. Call me.",
       voice: {
         key: "julian-last-call",
         speaker: "Julian Ashford",
         voiceName: "Charon",
         style: "tired, distracted, wind in the background, low voice",
         script:
-          "Devon. It's Julian. Eleven thirty-six. The board memo goes out Monday. Marcus is going to take it badly — the security review, the shares, all of it. Keep the cap table quiet until the signature. I'll handle him Monday. Call me.",
+          "Devon. It's Julian. Eleven thirty-six. The board memo goes out Monday. Marcus is going to take it badly. The security review, the shares, all of it. Keep the cap table quiet until the signature. I'll handle him Monday. Call me.",
         durationHint: "0:22"
       },
       unlock: {
@@ -1002,7 +1086,7 @@ export const signalLost: CaseFile = {
         "Julian's last voicemail is playing. React to his voice and what he says about the board memo. If you are Marcus, react with anger and grief. Do not confess.",
       groupReaction: {
         suspectId: "maya",
-        line: "He left that at 11:36. I was on the phone. I didn't hear him go out."
+        line: "11:36. I was on the phone with Priya. I didn't hear him go out."
       }
     },
     {
@@ -1032,11 +1116,11 @@ export const signalLost: CaseFile = {
         voiceName: "Aoede",
         style: "whispered, urgent, shaking, close to the mic",
         script:
-          "I took this at eleven forty. I didn't know what I was looking at until this morning. There's a man in the glass behind Julian. Please don't tell him I gave you this. I have to go.",
+          "I took this at eleven forty. I didn't know what I was looking at until this morning. There's a man in the glass. Behind Julian. Please don't tell him I gave you this. I have to go.",
         durationHint: "0:18"
       },
       transcript:
-        "I took this at 11:40. I didn't know what I was looking at until this morning. There's a man in the glass behind Julian. Please don't tell him I gave you this. I have to go.",
+        "I took this at 11:40. I didn't know what I was looking at until this morning. There's a man in the glass. Behind Julian. Please don't tell him I gave you this. I have to go.",
       unlock: {
         suspectId: "elena",
         askAbout: [
@@ -1064,7 +1148,7 @@ export const signalLost: CaseFile = {
         "Elena's photo is on the table, timestamped 11:40:12 PM. React to the reflection in the glass. If you are Marcus, call it a trick of the glass and go quiet. Do not confess.",
       groupReaction: {
         suspectId: "marcus",
-        line: "That's a reflection. It could be anyone."
+        line: "That's a reflection. Could be anyone."
       }
     },
     {
@@ -1312,7 +1396,7 @@ export const signalLost: CaseFile = {
   verdictRubric:
     "Return CASE CLOSED only if the accused is Marcus Vale, the motive is the board memo / termination for cause / equity clawback, the method is a shove at the top of the deck stairs, the player selects the 11:40 PM timeline, cites at least two key exhibits including the deck photo and the admin token audit, and the closing statement connects the photo timestamp, the rewritten 11:42 lock entry, and Marcus's admin token. Require at least one of the cap table or the deleted Slack message to establish motive. Return CHARGES DISMISSED if the accused is Marcus but the motive, method, timeline, key evidence, or closing logic is thin. Return WRONG SUSPECT for anyone else. Reward logic that explains why Devon's receipt and Maya's cap-table anger are red herrings without treating them as exculpatory for Marcus. Penalize claims the truth sheet does not support. logicScore 0–100: 25 for the accused, 15 for motive, 15 for method, 20 for key evidence, 10 for timeline, 15 for closing-statement logic.",
   captainBriefing:
-    "You're the remote Ops Lead for Halcyon. The cabin's smart lock is the only witness that can't lie — unless someone with admin access made it. Four people are still in the cabin, the road is gone, and the Series A close is Monday. Start with the lock log. Then ask who had a reason to rewrite it.",
+    "You're the remote Ops Lead for Halcyon. The cabin's smart lock is the only witness that can't lie. Unless someone with admin access made it. Four people are still in the cabin, the road is gone, and the Series A close is Monday. Start with the lock log. Then ask who had a reason to rewrite it.",
   linesOfInquiry: [
     "The smart-lock export says the back door opened from inside at 11:42 PM. Julian unlocked it at 11:39. What happened in the three minutes between?",
     "Maya exported the lock log before anyone else could. She also has root access to the bridge. Ask her what the front-end view leaves out.",
