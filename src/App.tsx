@@ -1,30 +1,39 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { signalLost } from "./data/signalLost";
+import { signalLostExpanded as PLAYABLE_CASE } from "./data/signalLostExpanded";
+import { signalLostIntents } from "./data/intents";
+import { planTurn, phraseMatches, parseAddress } from "./lib/director";
 import type {
   Accusation,
   AppState,
   CaseFile,
   Clue,
+  Contact,
+  ContactStatus,
   Difficulty,
   InferenceSource,
+  Intent,
   Message,
+  RecoveredNote,
+  Responder,
   SignalEntry,
   Suspect,
   Thread
 } from "./types";
 import {
   addMessage,
+  canUnlockClue,
   createInitialNotebook,
   createInitialThreads,
   discover,
   getClue,
+  getContact,
   getContradiction,
+  getPerson,
   getSuspect,
   getThread,
   mergeDiscovery,
   now,
   removeMessage,
-  routeGroupQuestion,
   uid,
   updateMessage
 } from "./lib/engine";
@@ -32,14 +41,32 @@ import {
   generateSuspectReply,
   initializeLocalModel,
   judgeAccusation,
-  synthesizeVoiceNote
+  synthesizeVoiceNote,
+  type ReplyResult
 } from "./lib/ai";
-import { mockMode } from "./lib/firebase";
+import { signalLostContacts, INITIAL_CONTACT_REQUESTS } from "./data/contacts";
+import {
+  CONTACT_TRIGGERS,
+  JOIN_REACTIONS
+} from "./data/contactFlow";
+import {
+  AMBIENT_LINES,
+  DELETED_MESSAGES,
+  type DeletedMessageSpec
+} from "./data/roomLife";
+import {
+  contactToSuspect,
+  getContactIntent,
+  getContactReply
+} from "./lib/contactUi";
+import { getVoiceProfile, VOICE_PROFILES } from "./lib/voice";
+import { firebaseConfigured, mockMode } from "./lib/firebase";
 import {
   base64ToBlob,
   clearState,
   loadAudio,
   loadState,
+  loadStaticAudio,
   saveAudio,
   saveState,
   type PersistedState
@@ -59,6 +86,8 @@ import { ArtifactModal } from "./components/ArtifactModal";
 import { SignalLogModal, VerdictReport } from "./components/Modals";
 import { GameIcon } from "./components/GameIcon";
 import { Icon } from "./components/Icon";
+import { JudgeMode } from "./components/JudgeMode";
+import type { JudgeStorage, TurnTrace } from "./lib/judgeTypes";
 import { Landing } from "./screens/Landing";
 import { CaseLibrary } from "./screens/CaseLibrary";
 import { CaseDetail } from "./screens/CaseDetail";
@@ -97,6 +126,96 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+function initialContactStates(): Record<string, ContactStatus> {
+  const states: Record<string, ContactStatus> = Object.fromEntries(
+    signalLostContacts.map((contact) => [contact.id, "hidden" as ContactStatus])
+  );
+  // The seed list is the source of truth for requests visible at boot.
+  for (const id of INITIAL_CONTACT_REQUESTS) {
+    if (id in states) states[id] = "request";
+  }
+  return states;
+}
+
+function restoreContactStates(
+  persisted: PersistedState["contactStates"],
+  notebookClues: string[]
+): Record<string, ContactStatus> {
+  const states = initialContactStates();
+  if (persisted) {
+    for (const contact of signalLostContacts) {
+      const status = persisted[contact.id];
+      if (
+        status === "hidden" ||
+        status === "request" ||
+        status === "dm" ||
+        status === "group"
+      ) {
+        states[contact.id] = status;
+      }
+    }
+  }
+  // Saves from before the contact pass have no map. If the bar receipt is
+  // already in the notebook, Rosa's request belongs on screen.
+  if (!persisted?.["rosa"] && notebookClues.includes("bar-receipt")) {
+    states.rosa = "request";
+  }
+  return states;
+}
+
+function typingDelayFor(
+  id: string,
+  text: string,
+  min = 700,
+  max = 2600
+): number {
+  const typing =
+    VOICE_PROFILES[id]?.typing ?? { minMsPerChar: 24, maxMsPerChar: 48 };
+  const average = (typing.minMsPerChar + typing.maxMsPerChar) / 2;
+  return clamp(Math.round(text.length * average), min, max);
+}
+
+function privateIntentsFor(responder: Responder): Intent[] {
+  return signalLostIntents.filter(
+    (intent) =>
+      !intent.requiresGroupMember &&
+      (!intent.ownerId || intent.ownerId === responder.id)
+  );
+}
+
+function contactRequestLine(contact: Contact): string {
+  if (contact.id === "rosa") {
+    return "UNKNOWN NUMBER — ROSA ALVAREZ — THE HOLLOW PINE";
+  }
+  if (contact.id === "priya") {
+    return "INBOUND CONTACT — PRIYA RAMAN · VANTAGE CAPITAL";
+  }
+  return `INBOUND CONTACT — ${contact.name.toUpperCase()} · ${contact.role.toUpperCase()}`;
+}
+
+function promoteContactsForClues(
+  states: Record<string, ContactStatus>,
+  newClues: string[]
+): { contactStates: Record<string, ContactStatus>; lines: string[] } {
+  const contactStates = { ...states };
+  const lines: string[] = [];
+  for (const contact of signalLostContacts) {
+    if (contactStates[contact.id] !== "hidden") continue;
+    const triggers = CONTACT_TRIGGERS[contact.id] ?? [];
+    const matched = triggers
+      .filter((trigger) => trigger !== "boot")
+      .some((trigger) => newClues.includes(trigger));
+    if (!matched) continue;
+    contactStates[contact.id] = "request";
+    lines.push(contactRequestLine(contact));
+  }
+  return { contactStates, lines };
+}
+
 function crackContradictionsFor(
   caseFile: CaseFile,
   clueId: string,
@@ -111,21 +230,54 @@ function crackContradictionsFor(
   );
 }
 
+function authoredReactorLine(
+  responder: Responder,
+  text: string,
+  index: number,
+  caseFile: CaseFile
+): string {
+  const contact = getContact(signalLostContacts, responder.id);
+  if (contact) return getContactReply(contact, text, "group");
+
+  // `planTurn` returns resolved responders without `sheet`/`claims`; resolve
+  // the authored suspect from the case file before reading either.
+  const suspect =
+    getSuspect(caseFile, responder.id) ?? (responder as Suspect);
+  const claim = suspect.claims.find(
+    (candidate) =>
+      !candidate.privateOnly &&
+      candidate.topicKeywords.some((keyword) => phraseMatches(text, keyword))
+  );
+  if (claim) return claim.text;
+
+  const ambient = AMBIENT_LINES[suspect.id];
+  if (ambient?.length) return ambient[index % ambient.length];
+  if (suspect.sheet.deflects.length > 0) {
+    return suspect.sheet.deflects[index % suspect.sheet.deflects.length];
+  }
+  return (
+    getVoiceProfile(suspect.id)?.fallbacks[0] ??
+    "I don't have anything to say about that."
+  );
+}
+
 function makeInitial(): AppState {
   return {
-    caseFile: signalLost,
-    threads: createInitialThreads(signalLost),
-    notebook: createInitialNotebook(signalLost),
+    caseFile: PLAYABLE_CASE,
+    threads: createInitialThreads(PLAYABLE_CASE),
+    notebook: createInitialNotebook(PLAYABLE_CASE),
     signalLog: [],
     accusation: null,
     verdict: null,
     sealed: false,
-    activeThreadId: signalLost.initialThreadId ?? "group",
+    activeThreadId: PLAYABLE_CASE.initialThreadId ?? "group",
     groupTarget: null,
     booted: false,
     localReady: null,
     online: typeof navigator === "undefined" ? true : navigator.onLine,
-    difficulty: readDifficulty()
+    difficulty: readDifficulty(),
+    contactStates: initialContactStates(),
+    recoveredNotes: []
   };
 }
 
@@ -163,27 +315,73 @@ export default function App() {
   });
   const [screen, setScreen] = useState<Screen>("landing");
   const [preferences, setPreferences] = useState<Preferences>(loadPreferences);
+  const [routeTraces, setRouteTraces] = useState<TurnTrace[]>([]);
+  const [judgeOpen, setJudgeOpen] = useState(false);
+  const [judgeStorage, setJudgeStorage] = useState<JudgeStorage>({
+    casePackStatus: "IN MEMORY",
+    audioKeys: [],
+    serviceWorker: "unsupported",
+    persisted: false
+  });
+
+  const judgeEnabled = useMemo(() => {
+    if (typeof window === "undefined") return false;
+    return new URLSearchParams(window.location.search).get("judge") === "1";
+  }, []);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioUrlRef = useRef<string | null>(null);
+  const speechRef = useRef<SpeechSynthesisUtterance | null>(null);
   const restoredRef = useRef(false);
   const wasOfflineRef = useRef(!state.online);
   const epochRef = useRef(0);
   const submitLockRef = useRef(false);
   const screenRef = useRef<Screen>("landing");
   const historyIndex = useRef(0);
+  const scheduledBeatsRef = useRef<Set<string>>(new Set());
+  const beatTimersRef = useRef<number[]>([]);
 
   const activeThread =
     getThread(state.threads, state.activeThreadId) ?? state.threads[0];
   const activeThreadPending =
     sequenceLock || activeThread.messages.some((message) => message.pending);
   const groupThread = state.threads.find((thread) => thread.kind === "group");
+  const groupContacts = useMemo(
+    () =>
+      signalLostContacts.filter(
+        (contact) => state.contactStates?.[contact.id] === "group"
+      ),
+    [state.contactStates]
+  );
+  const uiCaseFile = useMemo<CaseFile>(
+    () => ({
+      ...state.caseFile,
+      suspects: [
+        ...state.caseFile.suspects,
+        ...groupContacts.map(contactToSuspect)
+      ]
+    }),
+    [state.caseFile, groupContacts]
+  );
+  const contactRequests = useMemo(
+    () =>
+      signalLostContacts.filter(
+        (contact) => state.contactStates?.[contact.id] === "request"
+      ),
+    [state.contactStates]
+  );
   const caseBaseAt =
     groupThread?.messages[0]?.at ??
     state.threads[0]?.messages[0]?.at ??
     Date.now();
   const mode = state.online ? "hq" : "field";
   const caseTitle = state.caseFile.title;
+  const appCheckConfigured =
+    firebaseConfigured &&
+    Boolean(
+      import.meta.env.VITE_RECAPTCHA_SITE_KEY ||
+        import.meta.env.VITE_APPCHECK_DEBUG_TOKEN
+    );
   const offlineNotice =
     state.localReady === true
       ? "Offline. Chat continues on-device; voice notes and the verdict wait for HQ."
@@ -208,7 +406,7 @@ export default function App() {
       // current cast, so an older save cannot leak into Signal Lost.
       const compatible =
         persisted.threads.some((thread) => thread.kind === "group") &&
-        signalLost.suspects.every((suspect) =>
+        PLAYABLE_CASE.suspects.every((suspect) =>
           persisted.threads.some((thread) => thread.id === `private-${suspect.id}`)
         );
       if (!compatible) return;
@@ -225,11 +423,14 @@ export default function App() {
           : current.activeThreadId,
         groupTarget:
           persisted.groupTarget &&
-          current.caseFile.suspects.some(
-            (suspect) => suspect.id === persisted.groupTarget
-          )
+          getPerson(current.caseFile, signalLostContacts, persisted.groupTarget)
             ? persisted.groupTarget
             : null,
+        contactStates: restoreContactStates(
+          persisted.contactStates,
+          persisted.notebook.clues
+        ),
+        recoveredNotes: persisted.recoveredNotes ?? [],
         caseFile: current.caseFile,
         booted: false,
         localReady: null,
@@ -378,7 +579,9 @@ export default function App() {
       verdict: state.verdict,
       sealed: state.sealed,
       activeThreadId: state.activeThreadId,
-      groupTarget: state.groupTarget
+      groupTarget: state.groupTarget,
+      contactStates: state.contactStates,
+      recoveredNotes: state.recoveredNotes
     };
     void saveState(persisted);
   }, [
@@ -390,8 +593,145 @@ export default function App() {
     state.verdict,
     state.sealed,
     state.activeThreadId,
-    state.groupTarget
+    state.groupTarget,
+    state.contactStates,
+    state.recoveredNotes
   ]);
+
+  const scheduleDeletedSpec = useCallback(
+    (spec: DeletedMessageSpec, forcedThreadId?: string) => {
+      if (scheduledBeatsRef.current.has(spec.id)) return;
+      const threadId =
+        forcedThreadId ??
+        (spec.thread === "private" ? `private-${spec.suspectId}` : "group");
+      const epoch = epochRef.current;
+      scheduledBeatsRef.current.add(spec.id);
+
+      const appendTimer = window.setTimeout(() => {
+        if (epochRef.current !== epoch) return;
+        setState((current) => {
+          if (!current.threads.some((thread) => thread.id === threadId)) {
+            return current;
+          }
+          if (
+            current.threads.some((thread) =>
+              thread.messages.some((message) => message.id === spec.id)
+            )
+          ) {
+            return current;
+          }
+          return {
+            ...current,
+            threads: addMessage(current.threads, {
+              id: spec.id,
+              threadId,
+              role: "suspect",
+              suspectId: spec.suspectId,
+              text: spec.text,
+              at: now(),
+              source: "SCRIPTED",
+              recoverWithClueId: spec.recoverWithClueId
+            })
+          };
+        });
+      }, spec.delayMs);
+
+      const deleteTimer = window.setTimeout(() => {
+        if (epochRef.current !== epoch) return;
+        setState((current) => ({
+          ...current,
+          threads: updateMessage(current.threads, spec.id, {
+            deleted: true,
+            // Give the slip its short redaction animation after the authored
+            // display window, matching the existing DeletedSlip behaviour.
+            deletedAt: now() + 1200
+          })
+        }));
+      }, spec.deleteAfterMs);
+
+      beatTimersRef.current.push(appendTimer, deleteTimer);
+    },
+    []
+  );
+
+  useEffect(() => {
+    return () => {
+      for (const timer of beatTimersRef.current) {
+        window.clearTimeout(timer);
+      }
+      beatTimersRef.current = [];
+      // A StrictMode remount replays the scheduled-beat effect. Clear the
+      // guard so the authored deletion can be staged again.
+      scheduledBeatsRef.current.clear();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!state.booted) return;
+    for (const spec of DELETED_MESSAGES) {
+      if (!spec.trigger.clueId) continue;
+      if (!state.notebook.clues.includes(spec.trigger.clueId)) continue;
+      if (scheduledBeatsRef.current.has(spec.id)) continue;
+      const threadId =
+        spec.thread === "private" ? `private-${spec.suspectId}` : "group";
+      if (!state.threads.some((thread) => thread.id === threadId)) continue;
+      const existing = state.threads
+        .flatMap((thread) => thread.messages)
+        .find((message) => message.id === spec.id);
+      if (existing) {
+        scheduledBeatsRef.current.add(spec.id);
+        if (!existing.deleted && !existing.recovered) {
+          const epoch = epochRef.current;
+          const timer = window.setTimeout(() => {
+            if (epochRef.current !== epoch) return;
+            setState((current) => ({
+              ...current,
+              threads: updateMessage(current.threads, spec.id, {
+                deleted: true,
+                deletedAt: now() + 1200
+              })
+            }));
+          }, Math.max(0, spec.deleteAfterMs - spec.delayMs));
+          beatTimersRef.current.push(timer);
+        }
+        continue;
+      }
+      scheduleDeletedSpec(spec);
+    }
+  }, [state.booted, state.notebook.clues, state.threads, scheduleDeletedSpec]);
+
+  useEffect(() => {
+    if (!judgeOpen) return;
+    let cancelled = false;
+    const load = async () => {
+      const manager = navigator.storage;
+      const persisted = manager?.persisted
+        ? await manager.persisted().catch(() => false)
+        : false;
+      const estimate = manager?.estimate
+        ? await manager.estimate().catch(() => undefined)
+        : undefined;
+      if (cancelled) return;
+      const serviceWorker: JudgeStorage["serviceWorker"] =
+        "serviceWorker" in navigator
+          ? navigator.serviceWorker.controller
+            ? "active"
+            : "installing"
+          : "unsupported";
+      setJudgeStorage({
+        casePackStatus: "IN MEMORY",
+        audioKeys: [],
+        serviceWorker,
+        persisted,
+        usageBytes: estimate?.usage,
+        quotaBytes: estimate?.quota
+      });
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [judgeOpen]);
 
   useEffect(() => {
     return () => {
@@ -475,6 +815,12 @@ export default function App() {
           cached += 1;
           continue;
         }
+        const staticAudio = await loadStaticAudio(note.key);
+        if (staticAudio) {
+          await saveAudio(note.key, staticAudio);
+          cached += 1;
+          continue;
+        }
         if (!navigator.onLine) {
           failed += 1;
           continue;
@@ -541,13 +887,27 @@ export default function App() {
     playCue("stamp");
     setBooting(true);
     setLocalProgress(null);
-    const ready = await initializeLocalModel(state.caseFile, (progress) => {
+    const initPromise = initializeLocalModel(state.caseFile, (progress) => {
       setLocalProgress(progress);
     });
+    // Never gate the case on the model download. Two and a half seconds is
+    // enough to show progress; after that the desk opens on the cloud path and
+    // the local model flips in when it is ready.
+    const ready = await Promise.race([
+      initPromise,
+      sleep(2500).then(() => false)
+    ]);
+    const timedOut = ready === false;
     setState((current) => ({ ...current, booted: true, localReady: ready }));
     setBooting(false);
     setVoiceStatus("generating");
     void generateVoiceNotes(state.caseFile);
+    void initPromise.then((lateReady) => {
+      setState((current) => ({ ...current, localReady: lateReady }));
+      if (timedOut && lateReady) {
+        appendSystem("group", "ON-DEVICE MODEL READY — FIELD MODE AVAILABLE.");
+      }
+    });
   };
 
   const handleStartCase = () => {
@@ -588,19 +948,270 @@ export default function App() {
     setArtifactClueId(clue.id);
   };
 
+  const handleDismissContact = (id: string) => {
+    const contact = getContact(signalLostContacts, id);
+    if (!contact) return;
+    const first = contact.name.split(" ")[0].toUpperCase();
+    playCue("click");
+    setState((current) => {
+      if ((current.contactStates?.[id] ?? "hidden") === "group") return current;
+      return {
+        ...current,
+        contactStates: {
+          ...(current.contactStates ?? initialContactStates()),
+          [id]: "hidden"
+        },
+        threads: addMessage(current.threads, {
+          id: uid("sys"),
+          threadId: "group",
+          role: "system",
+          text: `${contact.name.toUpperCase()} LEFT A CALLBACK — TYPE "ADD ${first}" TO BRING HER BACK.`,
+          at: now()
+        })
+      };
+    });
+  };
+
+  const handleAddContact = async (id: string, typedText?: string) => {
+    const contact = getContact(signalLostContacts, id);
+    if (!contact) return;
+    if ((state.contactStates?.[id] ?? "hidden") === "group") return;
+    if (sequenceLock || activeThreadPending) return;
+    const group = getThread(state.threads, "group");
+    if (!group) return;
+
+    const epoch = epochRef.current;
+    playCue("click");
+    setSequenceLock(true);
+
+    const contactStates: Record<string, ContactStatus> = {
+      ...(state.contactStates ?? initialContactStates()),
+      [id]: "group"
+    };
+    const groupMemberIds = signalLostContacts
+      .filter((item) => contactStates[item.id] === "group")
+      .map((item) => item.id);
+    const discovery = discover(
+      state.caseFile,
+      state.notebook,
+      contact.id,
+      `${contact.name} joined the group`,
+      contact.groupAddPrompt,
+      signalLostContacts,
+      { channel: "group", contactStates, groupMemberIds }
+    );
+    const notebook = mergeDiscovery(state.notebook, discovery);
+    const groupName = (
+      state.caseFile.groupName ?? "#offsite-weekend"
+    ).toUpperCase();
+
+    const joinMessages: Message[] = [];
+    if (typedText) {
+      joinMessages.push({
+        id: uid("msg"),
+        threadId: "group",
+        role: "player",
+        text: typedText,
+        at: now()
+      });
+    }
+    joinMessages.push({
+      id: uid("sys"),
+      threadId: "group",
+      role: "system",
+      text: `${contact.name.toUpperCase()} ADDED TO ${groupName}`,
+      at: now()
+    });
+    joinMessages.push({
+      id: uid("msg"),
+      threadId: "group",
+      role: "suspect",
+      suspectId: contact.id,
+      text: contact.groupAddPrompt,
+      at: now(),
+      source: "SCRIPTED"
+    });
+    for (const clueId of discovery.clues) {
+      const clue = getClue(state.caseFile, clueId);
+      if (!clue) continue;
+      joinMessages.push({
+        id: uid("sys"),
+        threadId: "group",
+        role: "system",
+        text: `EXHIBIT PINNED — ${clue.exhibit} · ${clue.label}`,
+        at: now(),
+        clueId
+      });
+    }
+
+    setState((current) => {
+      let threads = current.threads;
+      for (const message of joinMessages) threads = addMessage(threads, message);
+      return {
+        ...current,
+        threads,
+        notebook,
+        contactStates,
+        signalLog: [
+          signalEntry(
+            `Contact joined · ${contact.name}`,
+            "SCRIPTED",
+            0,
+            contact.role
+          ),
+          ...current.signalLog
+        ]
+      };
+    });
+
+    if (discovery.clues.length > 0) playCue("pin");
+    else playCue("chime");
+
+    // Priya's join-scene deletion. The authored spec owns the timing; it
+    // appears 500 ms after the join and redacts at 8.6 s.
+    const deletedSpec = DELETED_MESSAGES.find(
+      (spec) =>
+        spec.trigger.intentId === "add-priya" &&
+        spec.suspectId === contact.id
+    );
+    if (deletedSpec) scheduleDeletedSpec(deletedSpec, "group");
+
+    const reactions = JOIN_REACTIONS[contact.id] ?? [];
+    try {
+      for (const reaction of reactions) {
+        await sleep(1200);
+        if (epochRef.current !== epoch) return;
+        setState((current) => ({
+          ...current,
+          threads: addMessage(current.threads, {
+            id: uid("msg"),
+            threadId: "group",
+            role: "suspect",
+            suspectId: reaction.suspectId,
+            text: reaction.text,
+            at: now(),
+            source: "SCRIPTED"
+          })
+        }));
+      }
+    } finally {
+      if (epochRef.current === epoch) setSequenceLock(false);
+    }
+  };
+
+  const handleRecoverDeleted = (message: Message) => {
+    if (!message.recoverWithClueId) return;
+    if (!state.notebook.clues.includes(message.recoverWithClueId)) return;
+    if (message.recovered) return;
+
+    const spec = DELETED_MESSAGES.find((item) => item.id === message.id);
+    const owner = getPerson(
+      state.caseFile,
+      signalLostContacts,
+      message.suspectId ?? ""
+    );
+    const ownerName = owner?.name.toUpperCase() ?? "UNKNOWN";
+    const clue = getClue(state.caseFile, message.recoverWithClueId);
+    const note: RecoveredNote = {
+      id: uid("note"),
+      label: `RECOVERED — ${ownerName}`,
+      text: spec?.recoveryText ?? spec?.text ?? message.text,
+      at: now()
+    };
+
+    playCue("pin");
+    setState((current) => ({
+      ...current,
+      threads: addMessage(
+        updateMessage(current.threads, message.id, { recovered: true }),
+        {
+          id: uid("sys"),
+          threadId: message.threadId,
+          role: "system",
+          text: `DELETED MESSAGE RECOVERED — ${ownerName} — ${(
+            clue?.label ?? "CASE FILE"
+          ).toUpperCase()}`,
+          at: now()
+        }
+      ),
+      recoveredNotes: [note, ...(current.recoveredNotes ?? [])]
+    }));
+  };
+
   const handleSend = async (text: string) => {
     if (activeThreadPending) return;
     const thread = getThread(state.threads, state.activeThreadId);
     if (!thread) return;
 
-    const suspect =
-      thread.kind === "group"
-        ? routeGroupQuestion(state.caseFile, text, state.groupTarget)
-        : getSuspect(state.caseFile, thread.suspectId ?? "");
-    if (!suspect) return;
+    // Typed contact commands are UI actions, not model beats. Check before the
+    // director so "add Priya" cannot route to Maya or start a reply.
+    for (const intentId of ["add-priya", "add-rosa"]) {
+      const contactId = getContactIntent(intentId);
+      if (!contactId) continue;
+      const intent = signalLostIntents.find((item) => item.id === intentId);
+      if (!intent) continue;
+      if ((state.contactStates?.[contactId] ?? "hidden") === "group") continue;
+      if (!intent.aliases.some((alias) => phraseMatches(text, alias))) continue;
+      await handleAddContact(contactId, text);
+      return;
+    }
 
+    const groupContactsNow = signalLostContacts.filter(
+      (contact) => state.contactStates?.[contact.id] === "group"
+    );
+    const threadResponder =
+      thread.kind === "private"
+        ? getPerson(state.caseFile, signalLostContacts, thread.suspectId ?? "")
+        : undefined;
+    if (thread.kind === "private" && !threadResponder) return;
+
+    const participants: Responder[] =
+      thread.kind === "group"
+        ? [...state.caseFile.suspects, ...groupContactsNow]
+        : [threadResponder as Responder];
+    const plan = planTurn({
+      caseFile: state.caseFile,
+      participants,
+      text,
+      targetId:
+        thread.kind === "group"
+          ? state.groupTarget
+          : threadResponder?.id ?? null,
+      notebook: state.notebook,
+      recentMessages: thread.messages,
+      intents:
+        thread.kind === "group"
+          ? signalLostIntents
+          : privateIntentsFor(threadResponder as Responder)
+    });
+    const primary =
+      getPerson(state.caseFile, signalLostContacts, plan.primary.id) ??
+      threadResponder;
+    if (!primary) return;
+
+    const contact = getContact(signalLostContacts, primary.id);
+    const suspect = contact ? undefined : (primary as Suspect);
+    const cleanText = parseAddress(text, participants)?.text ?? text;
+    for (const spec of DELETED_MESSAGES) {
+      const intentMatch =
+        spec.trigger.intentId && plan.intent?.id === spec.trigger.intentId;
+      const textMatch =
+        spec.trigger.afterPlayerText &&
+        phraseMatches(text, spec.trigger.afterPlayerText);
+      if (!intentMatch && !textMatch) continue;
+      const beatThreadId =
+        spec.thread === "private" ? `private-${spec.suspectId}` : "group";
+      if (!state.threads.some((item) => item.id === beatThreadId)) continue;
+      scheduleDeletedSpec(spec, beatThreadId);
+    }
+    const options = {
+      channel: thread.kind,
+      contactStates: state.contactStates,
+      groupMemberIds: groupContactsNow.map((item) => item.id)
+    };
     const epoch = epochRef.current;
     playCue("send");
+
     const playerMessage: Message = {
       id: uid("msg"),
       threadId: thread.id,
@@ -613,7 +1224,7 @@ export default function App() {
       id: pendingId,
       threadId: thread.id,
       role: "suspect",
-      suspectId: suspect.id,
+      suspectId: primary.id,
       text: "",
       at: now(),
       pending: true
@@ -621,131 +1232,47 @@ export default function App() {
 
     setState((current) => ({
       ...current,
-      threads: addMessage(addMessage(current.threads, playerMessage), pendingMessage)
+      threads: addMessage(
+        addMessage(current.threads, playerMessage),
+        pendingMessage
+      ),
+      groupTarget: thread.kind === "group" ? null : current.groupTarget
     }));
 
+    let result: ReplyResult;
     try {
-      const [result] = await Promise.all([
-        generateSuspectReply({
-          caseFile: state.caseFile,
-          suspect,
-          thread,
-          playerText: text,
-          channel: thread.kind,
-          notebook: state.notebook,
-          difficulty: state.difficulty
-        }),
-        sleep(MIN_TYPING_MS)
-      ]);
-
-      if (epochRef.current !== epoch) return;
-
-      const bubbles = result.guardFailed
-        ? [result.text]
-        : splitReply(result.text);
-      const preview = discover(
-        state.caseFile,
-        state.notebook,
-        suspect.id,
-        text,
-        result.text
-      );
-
-      playCue(thread.kind === "group" ? "chime" : "pop");
-      if (preview.clues.length > 0) playCue("pin");
-      if (preview.contradictions.length > 0) playCue("stamp");
-
-      setState((current) => {
-        let threads = updateMessage(current.threads, pendingId, {
-          text: result.text,
-          bubbles,
-          source: result.source,
-          latencyMs: result.latencyMs,
-          pending: false,
-          guardFailed: result.guardFailed
-        });
-
-        const discovery = discover(
-          current.caseFile,
-          current.notebook,
-          suspect.id,
-          text,
-          result.text
-        );
-        const notebook = mergeDiscovery(current.notebook, discovery);
-        const extras: Message[] = [];
-
-        for (const clueId of discovery.clues) {
-          const clue = getClue(current.caseFile, clueId);
-          if (!clue) continue;
-          extras.push({
-            id: uid("sys"),
-            threadId: thread.id,
-            role: "system",
-            text: `EXHIBIT PINNED — ${clue.exhibit} · ${clue.label}`,
-            at: now(),
-            clueId
-          });
-          if (thread.kind === "group" && clue.groupReaction) {
-            const reactor = getSuspect(current.caseFile, clue.groupReaction.suspectId);
-            if (reactor) {
-              extras.push({
-                id: uid("msg"),
-                threadId: thread.id,
-                role: "suspect",
-                suspectId: reactor.id,
-                text: clue.groupReaction.line,
-                at: now(),
-                source: "SCRIPTED"
-              });
-            }
-          }
-        }
-
-        for (const contradictionId of discovery.contradictions) {
-          const contradiction = getContradiction(current.caseFile, contradictionId);
-          if (!contradiction) continue;
-          extras.push({
-            id: uid("sys"),
-            threadId: thread.id,
-            role: "system",
-            text: `CONTRADICTION FLAGGED — ${contradiction.label}`,
-            at: now(),
-            contradictionId
-          });
-        }
-
-        if (result.guardFailed) {
-          extras.push({
-            id: uid("sys"),
-            threadId: thread.id,
-            role: "system",
-            text: "SIGNAL GLITCH — the model tried to break character.",
-            at: now()
-          });
-        }
-
-        for (const extra of extras) threads = addMessage(threads, extra);
-
-        return {
-          ...current,
-          threads,
-          notebook,
-          signalLog: [
-            signalEntry(
-              thread.kind === "group"
-                ? `Group chat · ${suspect.name}`
-                : `Direct message · ${suspect.name}`,
-              result.source,
-              result.latencyMs,
-              [result.fallbackReason, result.guardFailed ? "guarded" : undefined]
-                .filter(Boolean)
-                .join(" · ") || undefined
-            ),
-            ...current.signalLog
-          ]
+      if (contact) {
+        const line = getContactReply(contact, cleanText, thread.kind);
+        const delay = typingDelayFor(contact.id, line);
+        await sleep(delay);
+        if (epochRef.current !== epoch) return;
+        result = {
+          text: line,
+          source: "SCRIPTED",
+          latencyMs: delay,
+          guardFailed: false
         };
-      });
+      } else {
+        const stageDirection =
+          plan.mode === "direct"
+            ? plan.intent
+              ? `The investigator is asking about: ${plan.intent.label}.`
+              : undefined
+            : "Answer first in the room. One short message; the others will react.";
+        [result] = await Promise.all([
+          generateSuspectReply({
+            caseFile: state.caseFile,
+            suspect: suspect as Suspect,
+            thread,
+            playerText: cleanText,
+            channel: thread.kind,
+            stageDirection,
+            notebook: state.notebook,
+            difficulty: state.difficulty
+          }),
+          sleep(MIN_TYPING_MS)
+        ]);
+      }
     } catch (error) {
       console.error(error);
       setState((current) => ({
@@ -758,6 +1285,256 @@ export default function App() {
           ? "SIGNAL LOST — the model could not answer. Try again."
           : "NO ON-DEVICE MODEL AND NO UPLINK — the chat cannot continue."
       );
+      return;
+    }
+
+    if (epochRef.current !== epoch) return;
+
+    const bubbles =
+      contact || result.guardFailed
+        ? [result.text]
+        : splitReply(result.text);
+    const plannedClue = plan.clueId
+      ? getClue(state.caseFile, plan.clueId)
+      : undefined;
+    const preview = discover(
+      state.caseFile,
+      state.notebook,
+      primary.id,
+      cleanText,
+      result.text,
+      signalLostContacts,
+      options
+    );
+    if (
+      plannedClue &&
+      !state.notebook.clues.includes(plannedClue.id) &&
+      !preview.clues.includes(plannedClue.id) &&
+      canUnlockClue(
+        plannedClue,
+        primary.id,
+        cleanText,
+        result.text,
+        signalLostContacts,
+        options
+      )
+    ) {
+      preview.clues.push(plannedClue.id);
+    }
+
+    playCue(thread.kind === "group" ? "chime" : "pop");
+    if (preview.clues.length > 0) playCue("pin");
+    if (preview.contradictions.length > 0) playCue("stamp");
+
+    setState((current) => {
+      let threads = updateMessage(current.threads, pendingId, {
+        text: result.text,
+        bubbles,
+        source: result.source,
+        latencyMs: result.latencyMs,
+        pending: false,
+        guardFailed: result.guardFailed
+      });
+
+      const discovery = discover(
+        current.caseFile,
+        current.notebook,
+        primary.id,
+        cleanText,
+        result.text,
+        signalLostContacts,
+        options
+      );
+      if (
+        plannedClue &&
+        !current.notebook.clues.includes(plannedClue.id) &&
+        !discovery.clues.includes(plannedClue.id) &&
+        canUnlockClue(
+          plannedClue,
+          primary.id,
+          cleanText,
+          result.text,
+          signalLostContacts,
+          options
+        )
+      ) {
+        discovery.clues.push(plannedClue.id);
+      }
+      const notebook = mergeDiscovery(current.notebook, discovery);
+      const extras: Message[] = [];
+
+      for (const clueId of discovery.clues) {
+        const clue = getClue(current.caseFile, clueId);
+        if (!clue) continue;
+        extras.push({
+          id: uid("sys"),
+          threadId: thread.id,
+          role: "system",
+          text: `EXHIBIT PINNED — ${clue.exhibit} · ${clue.label}`,
+          at: now(),
+          clueId
+        });
+        if (thread.kind === "group" && clue.groupReaction) {
+          const reactor = getPerson(
+            current.caseFile,
+            signalLostContacts,
+            clue.groupReaction.suspectId
+          );
+          const inRoom = Boolean(
+            reactor &&
+              (reactor.kind === "contact"
+                ? (current.contactStates?.[reactor.id] ?? "hidden") === "group"
+                : true)
+          );
+          if (reactor && inRoom) {
+            extras.push({
+              id: uid("msg"),
+              threadId: thread.id,
+              role: "suspect",
+              suspectId: reactor.id,
+              text: clue.groupReaction.line,
+              at: now(),
+              source: "SCRIPTED"
+            });
+          }
+        }
+      }
+
+      for (const contradictionId of discovery.contradictions) {
+        const contradiction = getContradiction(
+          current.caseFile,
+          contradictionId
+        );
+        if (!contradiction) continue;
+        extras.push({
+          id: uid("sys"),
+          threadId: thread.id,
+          role: "system",
+          text: `CONTRADICTION FLAGGED — ${contradiction.label}`,
+          at: now(),
+          contradictionId
+        });
+      }
+
+      if (result.guardFailed) {
+        extras.push({
+          id: uid("sys"),
+          threadId: thread.id,
+          role: "system",
+          text: "SIGNAL GLITCH — the model tried to break character.",
+          at: now()
+        });
+      }
+
+      const promotion = promoteContactsForClues(
+        current.contactStates ?? initialContactStates(),
+        discovery.clues
+      );
+      for (const line of promotion.lines) {
+        extras.push({
+          id: uid("sys"),
+          threadId: "group",
+          role: "system",
+          text: line,
+          at: now()
+        });
+      }
+
+      for (const extra of extras) threads = addMessage(threads, extra);
+
+      return {
+        ...current,
+        threads,
+        notebook,
+        contactStates: promotion.contactStates,
+        groupTarget: thread.kind === "group" ? null : current.groupTarget,
+        signalLog: [
+          signalEntry(
+            thread.kind === "group"
+              ? `Group chat · ${primary.name}`
+              : `Direct message · ${primary.name}`,
+            result.source,
+            result.latencyMs,
+            [
+              result.fallbackReason,
+              result.guardFailed ? "guarded" : undefined,
+              plan.reason
+            ]
+              .filter(Boolean)
+              .join(" · ") || undefined
+          ),
+          ...current.signalLog
+        ]
+      };
+    });
+
+    setRouteTraces((current) => [
+      {
+        id: uid("trace"),
+        at: now(),
+        threadId: thread.id,
+        playerText: text,
+        plan,
+        promptProfile: contact
+          ? "scripted"
+          : state.localReady
+            ? "local"
+            : "cloud",
+        source: result.source,
+        latencyMs: result.latencyMs,
+        sanitizer: result.guardFailed
+          ? { failed: true, reason: result.fallbackReason }
+          : { failed: false },
+        fallbackReason: result.fallbackReason
+      },
+      ...current
+    ]);
+
+    const multiVoice =
+      thread.kind === "group" &&
+      (plan.mode === "roll-call" || plan.mode === "room");
+    if (!multiVoice) return;
+
+    setSequenceLock(true);
+    try {
+      const order = (plan.rollCall ?? [plan.primary, ...plan.reactors])
+        .filter((item) => item.id !== plan.primary.id)
+        .slice(0, 3);
+      for (const [index, responder] of order.entries()) {
+        if (epochRef.current !== epoch) return;
+        const line = authoredReactorLine(
+          responder,
+          cleanText,
+          index,
+          state.caseFile
+        );
+        const extraPendingId = uid("msg");
+        setState((current) => ({
+          ...current,
+          threads: addMessage(current.threads, {
+            id: extraPendingId,
+            threadId: thread.id,
+            role: "suspect",
+            suspectId: responder.id,
+            text: "",
+            at: now(),
+            pending: true
+          })
+        }));
+        await sleep(typingDelayFor(responder.id, line, 700, 1400));
+        if (epochRef.current !== epoch) return;
+        setState((current) => ({
+          ...current,
+          threads: updateMessage(current.threads, extraPendingId, {
+            text: line,
+            source: "SCRIPTED",
+            pending: false
+          })
+        }));
+        await sleep(220);
+      }
+    } finally {
+      if (epochRef.current === epoch) setSequenceLock(false);
     }
   };
 
@@ -768,16 +1545,53 @@ export default function App() {
     if (!clue || !thread) return;
     if (!state.notebook.clues.includes(clue.id)) return;
 
+    const groupContactsNow = signalLostContacts.filter(
+      (contact) => state.contactStates?.[contact.id] === "group"
+    );
+    const threadResponder =
+      thread.kind === "private"
+        ? getPerson(state.caseFile, signalLostContacts, thread.suspectId ?? "")
+        : undefined;
+    if (thread.kind === "private" && !threadResponder) return;
+    const participants: Responder[] =
+      thread.kind === "group"
+        ? [...state.caseFile.suspects, ...groupContactsNow]
+        : [threadResponder as Responder];
+
+    const authoredTarget = clue.presentTo
+      ? getPerson(state.caseFile, signalLostContacts, clue.presentTo)
+      : undefined;
+    const targeted = state.groupTarget
+      ? getPerson(state.caseFile, signalLostContacts, state.groupTarget)
+      : undefined;
+    const routed =
+      thread.kind === "group"
+        ? planTurn({
+            caseFile: state.caseFile,
+            participants,
+            text: clue.label,
+            targetId: null,
+            notebook: state.notebook,
+            recentMessages: thread.messages,
+            intents: signalLostIntents
+          }).primary
+        : threadResponder;
     const target =
       thread.kind === "group"
-        ? state.groupTarget
-          ? getSuspect(state.caseFile, state.groupTarget)
-          : clue.presentTo
-            ? getSuspect(state.caseFile, clue.presentTo)
-            : routeGroupQuestion(state.caseFile, clue.label, null)
-        : getSuspect(state.caseFile, thread.suspectId ?? "");
+        ? authoredTarget ??
+          targeted ??
+          (routed
+            ? getPerson(state.caseFile, signalLostContacts, routed.id)
+            : undefined)
+        : threadResponder;
     if (!target) return;
 
+    const contact = getContact(signalLostContacts, target.id);
+    const options = {
+      channel: thread.kind,
+      contactStates: state.contactStates,
+      groupMemberIds: groupContactsNow.map((item) => item.id)
+    };
     const epoch = epochRef.current;
     playCue("click");
     const exhibitMessage: Message = {
@@ -816,36 +1630,163 @@ export default function App() {
       return { ...current, threads };
     });
 
-    if (clue.id === target.sheet.crackClueId) {
+    // Contacts are authored-only. Never read a contact as a Suspect sheet.
+    if (contact) {
+      const line = getContactReply(contact, clue.label, thread.kind);
+      const delay = typingDelayFor(contact.id, line);
+      await sleep(delay);
+      if (epochRef.current !== epoch) return;
+
+      const preview = discover(
+        state.caseFile,
+        state.notebook,
+        contact.id,
+        clue.label,
+        line,
+        signalLostContacts,
+        options
+      );
+      playCue(thread.kind === "group" ? "chime" : "pop");
+      if (preview.clues.length > 0) playCue("pin");
+      if (preview.contradictions.length > 0) playCue("stamp");
+
+      setState((current) => {
+        let threads = updateMessage(current.threads, pendingId, {
+          text: line,
+          source: "SCRIPTED",
+          latencyMs: delay,
+          pending: false
+        });
+        const discovery = discover(
+          current.caseFile,
+          current.notebook,
+          contact.id,
+          clue.label,
+          line,
+          signalLostContacts,
+          options
+        );
+        const notebook = mergeDiscovery(current.notebook, discovery);
+        const notes: Message[] = [];
+
+        for (const clueFound of discovery.clues) {
+          const found = getClue(current.caseFile, clueFound);
+          if (!found) continue;
+          notes.push({
+            id: uid("sys"),
+            threadId: thread.id,
+            role: "system",
+            text: `EXHIBIT PINNED — ${found.exhibit} · ${found.label}`,
+            at: now(),
+            clueId: found.id
+          });
+        }
+
+        if (thread.kind === "group" && clue.groupReaction) {
+          const reactor = getPerson(
+            current.caseFile,
+            signalLostContacts,
+            clue.groupReaction.suspectId
+          );
+          const inRoom = Boolean(
+            reactor &&
+              (reactor.kind === "contact"
+                ? (current.contactStates?.[reactor.id] ?? "hidden") === "group"
+                : true)
+          );
+          if (reactor && inRoom) {
+            threads = addMessage(threads, {
+              id: uid("msg"),
+              threadId: thread.id,
+              role: "suspect",
+              suspectId: reactor.id,
+              text: clue.groupReaction.line,
+              at: now(),
+              source: "SCRIPTED"
+            });
+          }
+        }
+
+        for (const contradictionId of discovery.contradictions) {
+          const contradiction = getContradiction(
+            current.caseFile,
+            contradictionId
+          );
+          if (!contradiction) continue;
+          notes.push({
+            id: uid("sys"),
+            threadId: thread.id,
+            role: "system",
+            text: `CONTRADICTION FLAGGED — ${contradiction.label}`,
+            at: now(),
+            contradictionId
+          });
+        }
+
+        for (const note of notes) threads = addMessage(threads, note);
+        const promotion = promoteContactsForClues(
+          current.contactStates ?? initialContactStates(),
+          discovery.clues
+        );
+        for (const line of promotion.lines) {
+          threads = addMessage(threads, {
+            id: uid("sys"),
+            threadId: "group",
+            role: "system",
+            text: line,
+            at: now()
+          });
+        }
+        return {
+          ...current,
+          threads,
+          notebook,
+          contactStates: promotion.contactStates,
+          signalLog: [
+            signalEntry(
+              `Evidence · ${clue.label}`,
+              "SCRIPTED",
+              delay,
+              contact.name
+            ),
+            ...current.signalLog
+          ]
+        };
+      });
+      return;
+    }
+
+    const suspect = target as Suspect;
+    if (clue.id === suspect.sheet.crackClueId) {
       const crackContradictions = crackContradictionsFor(
         state.caseFile,
         clue.id,
-        target
+        suspect
       );
       const alreadyLogged = crackContradictions.some((contradiction) =>
         state.notebook.contradictions.includes(contradiction.id)
       );
       const slipAlreadyShown = Boolean(
-        target.sheet.deletedSlip &&
+        suspect.sheet.deletedSlip &&
           thread.messages.some(
             (message) =>
-              message.deleted && message.text === target.sheet.deletedSlip
+              message.deleted && message.text === suspect.sheet.deletedSlip
           )
       );
       // The demo order often flags the contradiction as soon as another
       // suspect reveals the log. The authored slip is still worth playing the
       // first time the exhibit is put in front of the killer, so gate on
       // "has the slip been shown?" rather than on the notebook state.
-      const needsSlip = Boolean(target.sheet.deletedSlip) && !slipAlreadyShown;
+      const needsSlip = Boolean(suspect.sheet.deletedSlip) && !slipAlreadyShown;
 
-      if (needsSlip && target.sheet.deletedSlip) {
+      if (needsSlip && suspect.sheet.deletedSlip) {
         setSequenceLock(true);
         await sleep(900);
         if (epochRef.current !== epoch) return;
         setState((current) => ({
           ...current,
           threads: updateMessage(current.threads, pendingId, {
-            text: target.sheet.deletedSlip ?? "",
+            text: suspect.sheet.deletedSlip ?? "",
             pending: false,
             deleted: true,
             deletedAt: Date.now() + 1400,
@@ -865,16 +1806,26 @@ export default function App() {
           id: uid("msg"),
           threadId: thread.id,
           role: "suspect",
-          suspectId: target.id,
-          text: target.sheet.crackReaction,
+          suspectId: suspect.id,
+          text: suspect.sheet.crackReaction,
           at: now(),
           source: "SCRIPTED"
         };
         threads = addMessage(threads, reaction);
 
         if (thread.kind === "group" && clue.groupReaction) {
-          const reactor = getSuspect(state.caseFile, clue.groupReaction.suspectId);
-          if (reactor) {
+          const reactor = getPerson(
+            current.caseFile,
+            signalLostContacts,
+            clue.groupReaction.suspectId
+          );
+          const inRoom = Boolean(
+            reactor &&
+              (reactor.kind === "contact"
+                ? (current.contactStates?.[reactor.id] ?? "hidden") === "group"
+                : true)
+          );
+          if (reactor && inRoom) {
             threads = addMessage(threads, {
               id: uid("msg"),
               threadId: thread.id,
@@ -890,9 +1841,11 @@ export default function App() {
         const discovery = discover(
           current.caseFile,
           current.notebook,
-          target.id,
+          suspect.id,
           clue.label,
-          target.sheet.crackReaction
+          suspect.sheet.crackReaction,
+          signalLostContacts,
+          options
         );
         const forcedNew = crackContradictions
           .map((contradiction) => contradiction.id)
@@ -901,7 +1854,7 @@ export default function App() {
               !current.notebook.contradictions.includes(id) &&
               !discovery.contradictions.includes(id)
           );
-        const forcedClaims = target.claims
+        const forcedClaims = suspect.claims
           .filter((claim) =>
             crackContradictions.some(
               (contradiction) =>
@@ -947,7 +1900,10 @@ export default function App() {
           ...forcedNew
         ]) {
           if (shown.has(contradictionId)) continue;
-          const contradiction = getContradiction(current.caseFile, contradictionId);
+          const contradiction = getContradiction(
+            current.caseFile,
+            contradictionId
+          );
           if (!contradiction) continue;
           threads = addMessage(threads, {
             id: uid("sys"),
@@ -959,7 +1915,26 @@ export default function App() {
           });
         }
 
-        return { ...current, threads, notebook };
+        const promotion = promoteContactsForClues(
+          current.contactStates ?? initialContactStates(),
+          discovery.clues
+        );
+        for (const line of promotion.lines) {
+          threads = addMessage(threads, {
+            id: uid("sys"),
+            threadId: "group",
+            role: "system",
+            text: line,
+            at: now()
+          });
+        }
+
+        return {
+          ...current,
+          threads,
+          notebook,
+          contactStates: promotion.contactStates
+        };
       });
 
       if (!alreadyLogged || needsSlip) playCue("stamp");
@@ -971,7 +1946,7 @@ export default function App() {
       const [result] = await Promise.all([
         generateSuspectReply({
           caseFile: state.caseFile,
-          suspect: target,
+          suspect,
           thread,
           playerText: clue.label,
           channel: thread.kind,
@@ -992,9 +1967,11 @@ export default function App() {
       const preview = discover(
         state.caseFile,
         state.notebook,
-        target.id,
+        suspect.id,
         clue.label,
-        result.text
+        result.text,
+        signalLostContacts,
+        options
       );
 
       playCue(thread.kind === "group" ? "chime" : "pop");
@@ -1013,9 +1990,11 @@ export default function App() {
         const discovery = discover(
           current.caseFile,
           current.notebook,
-          target.id,
+          suspect.id,
           clue.label,
-          result.text
+          result.text,
+          signalLostContacts,
+          options
         );
         const notebook = mergeDiscovery(current.notebook, discovery);
         const notes: Message[] = [];
@@ -1032,7 +2011,10 @@ export default function App() {
           });
         }
         for (const contradictionId of discovery.contradictions) {
-          const contradiction = getContradiction(current.caseFile, contradictionId);
+          const contradiction = getContradiction(
+            current.caseFile,
+            contradictionId
+          );
           if (!contradiction) continue;
           notes.push({
             id: uid("sys"),
@@ -1044,10 +2026,24 @@ export default function App() {
           });
         }
         for (const note of notes) threads = addMessage(threads, note);
+        const promotion = promoteContactsForClues(
+          current.contactStates ?? initialContactStates(),
+          discovery.clues
+        );
+        for (const line of promotion.lines) {
+          threads = addMessage(threads, {
+            id: uid("sys"),
+            threadId: "group",
+            role: "system",
+            text: line,
+            at: now()
+          });
+        }
         return {
           ...current,
           threads,
           notebook,
+          contactStates: promotion.contactStates,
           signalLog: [
             signalEntry(
               `Evidence · ${clue.label}`,
@@ -1065,7 +2061,10 @@ export default function App() {
         ...current,
         threads: removeMessage(current.threads, pendingId)
       }));
-      appendSystem(thread.id, "THE LINE WENT DEAD — Central could not be reached.");
+      appendSystem(
+        thread.id,
+        "THE LINE WENT DEAD — Central could not be reached."
+      );
     }
   };
 
@@ -1237,7 +2236,45 @@ export default function App() {
       URL.revokeObjectURL(audioUrlRef.current);
       audioUrlRef.current = null;
     }
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    speechRef.current = null;
     setPlayingClueId(null);
+  };
+
+  const speakFallback = (clue: Clue, reason: string) => {
+    if (!clue.voice) return;
+    if (!("speechSynthesis" in window)) {
+      setAudioError({
+        clueId: clue.id,
+        message: "AUDIO UNAVAILABLE IN THIS BROWSER."
+      });
+      return;
+    }
+    const text = clue.voice.script
+      .replace(/<[^>]+>/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = clue.voice.key === "elena-photo-note" ? 0.9 : 0.98;
+    utterance.pitch = clue.voice.key === "julian-last-call" ? 0.8 : 1;
+    utterance.onend = () => {
+      speechRef.current = null;
+      setPlayingClueId(null);
+    };
+    window.speechSynthesis.cancel();
+    speechRef.current = utterance;
+    window.speechSynthesis.speak(utterance);
+    setPlayingClueId(clue.id);
+    setAudioError({ clueId: clue.id, message: reason });
+    setVoiceStatus((current) => (current === "ready" ? "partial" : current));
+    addSignal(
+      signalEntry(
+        `Voice note · ${clue.voice.speaker}`,
+        "SCRIPTED",
+        0,
+        "system voice fallback"
+      )
+    );
   };
 
   const handlePlayVoice = async (clue: Clue) => {
@@ -1256,11 +2293,15 @@ export default function App() {
     try {
       let audio = await loadAudio(clue.voice.key);
       if (!audio) {
+        audio = await loadStaticAudio(clue.voice.key);
+        if (audio) await saveAudio(clue.voice.key, audio);
+      }
+      if (!audio) {
         if (!navigator.onLine) {
-          setAudioError({
-            clueId: clue.id,
-            message: "AUDIO NOT CACHED — the uplink is down."
-          });
+          speakFallback(
+            clue,
+            "AUDIO NOT CACHED — PLAYING A SYSTEM-VOICE TRANSCRIPT."
+          );
           setLoadingClueId(null);
           return;
         }
@@ -1278,6 +2319,14 @@ export default function App() {
         setVoiceStatus((current) => (current === "ready" ? current : "partial"));
       }
 
+      if (!audio) {
+        speakFallback(
+          clue,
+          "HQ UNAVAILABLE — PLAYING A SYSTEM-VOICE TRANSCRIPT."
+        );
+        return;
+      }
+
       const blob = base64ToBlob(audio);
       const url = URL.createObjectURL(blob);
       audioUrlRef.current = url;
@@ -1292,10 +2341,10 @@ export default function App() {
       await element.play();
     } catch (error) {
       console.error(error);
-      setAudioError({
-        clueId: clue.id,
-        message: "HQ COULD NOT SYNTHESIZE THIS NOTE."
-      });
+      speakFallback(
+        clue,
+        "HQ COULD NOT SYNTHESIZE THIS NOTE — PLAYING A SYSTEM-VOICE TRANSCRIPT."
+      );
     } finally {
       setLoadingClueId(null);
     }
@@ -1309,6 +2358,9 @@ export default function App() {
     playCue("click");
     stopAudio();
     epochRef.current += 1;
+    for (const timer of beatTimersRef.current) window.clearTimeout(timer);
+    beatTimersRef.current = [];
+    scheduledBeatsRef.current.clear();
     await clearState();
     setState(makeInitial());
     setVoiceStatus("idle");
@@ -1321,8 +2373,33 @@ export default function App() {
     setCaseBoardOpen(false);
     setSequenceLock(false);
     setSubmitting(false);
+    setJudgeOpen(false);
+    setRouteTraces([]);
     submitLockRef.current = false;
     navigateTo("case", { replace: true });
+  };
+
+  const handleExportLog = () => {
+    playCue("click");
+    const payload = {
+      caseId: state.caseFile.id,
+      exportedAt: new Date().toISOString(),
+      notebook: state.notebook,
+      contactStates: state.contactStates,
+      recoveredNotes: state.recoveredNotes,
+      signalLog: state.signalLog,
+      traces: routeTraces,
+      threads: state.threads
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json"
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `decode-${state.caseFile.id}-log.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
   };
 
   const openLibrary = () => {
@@ -1353,6 +2430,12 @@ export default function App() {
         onCases={openLibrary}
         onResume={() => navigateTo("desk")}
         booted={state.booted}
+        judgeEnabled={judgeEnabled && state.booted}
+        onJudge={() => {
+          playCue("click");
+          setJudgeOpen(true);
+          navigateTo("desk");
+        }}
       />
     );
   }
@@ -1485,6 +2568,19 @@ export default function App() {
             <GameIcon name="briefcase" size={16} light />
             CASES
           </button>
+          {judgeEnabled && (
+            <button
+              type="button"
+              className="desk-nav-item"
+              onClick={() => {
+                playCue("click");
+                setJudgeOpen(true);
+              }}
+            >
+              <Icon name="Fingerprint" size={16} />
+              JUDGE MODE
+            </button>
+          )}
         </nav>
 
         <div className="desk-tools">
@@ -1547,7 +2643,7 @@ export default function App() {
       <main className={`desk ${railCollapsed ? "is-rail-collapsed" : ""}`}>
         {!railCollapsed && (
           <CaseRail
-            caseFile={state.caseFile}
+            caseFile={uiCaseFile}
             threads={state.threads}
             activeThreadId={state.activeThreadId}
             online={state.online}
@@ -1559,7 +2655,7 @@ export default function App() {
           />
         )}
         <Messenger
-          caseFile={state.caseFile}
+          caseFile={uiCaseFile}
           thread={activeThread}
           unlockedClues={unlockedClues}
           groupTarget={state.groupTarget}
@@ -1572,6 +2668,10 @@ export default function App() {
           onPresentClue={(id) => void handlePresentClue(id)}
           onOpenArtifact={handleOpenArtifact}
           onQuoteToGroup={(message) => void handleQuoteToGroup(message)}
+          contactRequests={contactRequests}
+          onAddContact={(id) => void handleAddContact(id)}
+          onDismissContact={handleDismissContact}
+          onRecoverDeleted={handleRecoverDeleted}
           pending={activeThreadPending}
           localReady={state.localReady}
           online={state.online}
@@ -1611,9 +2711,23 @@ export default function App() {
                 CLOSE
               </button>
             </header>
+            {state.recoveredNotes && state.recoveredNotes.length > 0 && (
+              <section
+                className="recovered-notes case-drawer-recovered"
+                aria-label="Recovered deleted messages"
+              >
+                <span className="recovered-notes-head">RECOVERED</span>
+                {state.recoveredNotes.map((note) => (
+                  <article className="recovered-note" key={note.id}>
+                    <span>{note.label}</span>
+                    <p>{note.text}</p>
+                  </article>
+                ))}
+              </section>
+            )}
             <div className="case-drawer-body">
               <CaseBoard
-                caseFile={state.caseFile}
+                caseFile={uiCaseFile}
                 notebook={state.notebook}
                 onOpenArtifact={handleOpenArtifact}
               />
@@ -1681,6 +2795,22 @@ export default function App() {
           onClose={() => setSignalOpen(false)}
         />
       )}
+
+      <JudgeMode
+        open={judgeOpen}
+        onClose={() => setJudgeOpen(false)}
+        caseFile={state.caseFile}
+        contacts={signalLostContacts}
+        notebook={state.notebook}
+        signalLog={state.signalLog}
+        traces={routeTraces}
+        storage={judgeStorage}
+        localReady={state.localReady}
+        online={state.online}
+        appCheckConfigured={appCheckConfigured}
+        onResetCase={() => void handleRestart()}
+        onExportLog={handleExportLog}
+      />
     </div>
   );
 }

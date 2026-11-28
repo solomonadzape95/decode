@@ -65,7 +65,9 @@ export function Settings({
   onRestart,
   onCases,
   onResume,
-  booted
+  booted,
+  judgeEnabled = false,
+  onJudge
 }: {
   preferences: Preferences;
   onChange: (preferences: Preferences) => void;
@@ -75,6 +77,9 @@ export function Settings({
   onCases: () => void;
   onResume: () => void;
   booted: boolean;
+  /** Gated by `?judge=1`; never shown in normal play. */
+  judgeEnabled?: boolean;
+  onJudge?: () => void;
 }) {
   const setSound = (patch: Partial<Preferences["sound"]>) => {
     onChange({
@@ -284,6 +289,38 @@ export function Settings({
               </div>
             </div>
           </section>
+
+          {judgeEnabled && onJudge && (
+            <section className="settings-section" aria-labelledby="settings-judge">
+              <div className="settings-mark">
+                <GameIcon name="fingerprint" size={30} light />
+              </div>
+              <div className="settings-copy">
+                <h2 id="settings-judge">JUDGE MODE</h2>
+                <p>
+                  Reveals the solution, routing scores, and hidden state. Keep
+                  it off the player screen.
+                </p>
+              </div>
+              <div className="settings-controls">
+                <div className="case-setting">
+                  <div>
+                    <span className="setting-row-label">SPOILERS</span>
+                    <strong>SESSION ONLY</strong>
+                  </div>
+                  <div className="case-setting-actions">
+                    <button
+                      type="button"
+                      className="decode-btn decode-btn--secondary decode-btn--sm"
+                      onClick={onJudge}
+                    >
+                      OPEN JUDGE MODE
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
         </div>
       </main>
     </div>
