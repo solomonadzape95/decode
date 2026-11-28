@@ -52,7 +52,10 @@ export const AVATAR_ACCENTS: Readonly<Record<string, string>> = {
 };
 
 export function avatarAccentColor(id: string | null | undefined): string | null {
-  return id ? AVATAR_ACCENTS[id] ?? null : null;
+  if (!id || !Object.prototype.hasOwnProperty.call(AVATAR_ACCENTS, id)) {
+    return null;
+  }
+  return AVATAR_ACCENTS[id];
 }
 
 /** Person id from a local portrait path, e.g. ".../avatars/dither/maya.svg". */

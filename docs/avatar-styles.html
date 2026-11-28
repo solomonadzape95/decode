@@ -178,6 +178,7 @@
 
       .disc {
         display: inline-flex;
+        flex: none;
         overflow: hidden;
         width: var(--size);
         height: var(--size);
@@ -204,14 +205,15 @@
       }
 
       .victim-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        display: flex;
+        flex-wrap: wrap;
         gap: 1px;
         background: var(--paper-line);
       }
 
       .victim {
         display: flex;
+        flex: 1 1 220px;
         align-items: center;
         gap: 16px;
         background: var(--paper);
