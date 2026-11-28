@@ -1,0 +1,232 @@
+/* Contact requests and recovered deleted lines. Flat paper, 1px rules. */
+
+.contact-request {
+  position: relative;
+  width: min(100%, 620px);
+  margin: 0 auto 18px;
+  border: 1px solid var(--decode-paper-line-strong);
+  border-top: 3px solid var(--contact, var(--decode-paper-red));
+  background: var(--decode-paper);
+  color: var(--decode-paper-ink);
+  padding: 13px 16px 12px;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.28);
+}
+
+.contact-request-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--decode-paper-line);
+}
+
+.contact-request-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--decode-paper-red);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+}
+
+.contact-request-status i {
+  width: 6px;
+  height: 6px;
+  background: var(--decode-paper-red);
+}
+
+.contact-request-kicker {
+  color: var(--decode-paper-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.contact-request-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.contact-request-id {
+  min-width: 0;
+}
+
+.contact-request-id h3 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0;
+  color: var(--decode-paper-ink);
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.contact-request-ext {
+  border: 1px solid var(--decode-paper-line-strong);
+  padding: 1px 4px;
+  color: var(--decode-paper-red);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+}
+
+.contact-request-id p {
+  margin: 3px 0 0;
+  color: var(--decode-paper-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  line-height: 1.45;
+  text-transform: uppercase;
+}
+
+.contact-request-opener {
+  margin: 12px 0 0;
+  padding: 2px 0 2px 11px;
+  border-left: 2px solid var(--contact, var(--decode-paper-red));
+  color: var(--decode-paper-ink);
+  font-family: var(--ui-font);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.contact-request-note {
+  margin: 10px 0 0;
+  color: var(--decode-paper-muted);
+  font-family: var(--ui-font);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.contact-request-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 13px;
+}
+
+.contact-request-add,
+.contact-request-dismiss {
+  min-height: 32px;
+  padding: 0 12px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 120ms linear, color 120ms linear,
+    border-color 120ms linear;
+}
+
+.contact-request-add {
+  border: 1px solid var(--decode-paper-ink);
+  background: var(--decode-paper-ink);
+  color: var(--decode-paper);
+}
+
+.contact-request-add:hover {
+  background: #2d2822;
+}
+
+.contact-request-dismiss {
+  border: 1px solid var(--decode-paper-line-strong);
+  background: transparent;
+  color: var(--decode-paper-muted);
+}
+
+.contact-request-dismiss:hover {
+  border-color: var(--decode-paper-ink);
+  color: var(--decode-paper-ink);
+}
+
+.contact-request-foot {
+  display: block;
+  margin-top: 11px;
+  padding-top: 8px;
+  border-top: 1px solid var(--decode-paper-line);
+  color: var(--decode-paper-faint);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.11em;
+  line-height: 1.5;
+}
+
+/* Recovered deletions in the case drawer. */
+
+.recovered-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.case-drawer-recovered {
+  flex: none;
+  max-height: 180px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--decode-line);
+  background: var(--decode-surface);
+}
+
+.recovered-notes-head {
+  color: var(--decode-faint);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+}
+
+.recovered-note {
+  border: 1px solid var(--decode-line-strong);
+  border-left: 2px solid var(--oxblood);
+  background: var(--decode-surface);
+  padding: 9px 11px 10px;
+}
+
+.recovered-note span {
+  color: var(--oxblood-ink);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+}
+
+.recovered-note p {
+  margin: 4px 0 0;
+  color: var(--decode-white);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 720px) {
+  .contact-request {
+    width: 100%;
+    padding: 12px 12px 11px;
+  }
+
+  .contact-request-head {
+    align-items: flex-start;
+  }
+
+  .contact-request-kicker {
+    text-align: left;
+  }
+
+  .contact-request-id h3 {
+    font-size: 20px;
+  }
+}

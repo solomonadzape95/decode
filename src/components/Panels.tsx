@@ -8,6 +8,7 @@ import {
 import type {
   CaseFile,
   Clue,
+  Contact,
   Message,
   Suspect,
   Thread
@@ -17,6 +18,7 @@ import {
   getContradiction,
   getSuspect
 } from "../lib/engine";
+import { CONTACT_REQUESTS } from "../data/contactFlow";
 import {
   formatCaseClock,
   sourceClass,
@@ -24,15 +26,19 @@ import {
 } from "../lib/format";
 import { playCue } from "../lib/sound";
 import { Avatar } from "./Avatar";
+import { ContactRequest } from "./ContactRequest";
 import { GameIcon } from "./GameIcon";
 import { Icon, type IconName } from "./Icon";
+import "../target.css";
 
 function avatarSrc(suspect: Suspect): string {
   return `/art/avatars/notionists/${suspect.id}.svg`;
 }
 
 function suspectColor(suspect: Suspect): string {
-  return `var(--suspect-${suspect.id})`;
+  return suspect.kind === "contact"
+    ? suspect.color
+    : `var(--suspect-${suspect.id})`;
 }
 
 function SuspectAvatar({
@@ -46,7 +52,7 @@ function SuspectAvatar({
 }) {
   return (
     <Avatar
-      src={avatarSrc(suspect)}
+      src={suspect.kind === "contact" ? undefined : avatarSrc(suspect)}
       initials={suspect.initials}
       size={size}
       alt={alt}
@@ -83,8 +89,18 @@ function TargetAvatarStack({
     <span
       className="target-stack"
       role="group"
-      aria-label="Address one suspect directly"
+      aria-label="Choose who answers"
     >
+      <button
+        type="button"
+        className={`target-room ${targetId === null ? "is-targeted" : ""}`}
+        onClick={() => onTarget(null)}
+        aria-pressed={targetId === null}
+        aria-label="Address the room"
+        title="Address the room"
+      >
+        ROOM
+      </button>
       {suspects.map((suspect) => {
         const targeted = targetId === suspect.id;
         return (
@@ -117,7 +133,15 @@ function formatThreadClock(
   return formatCaseClock(at, caseBaseAt, caseFile.clockStart);
 }
 
-function DeletedSlip({ message }: { message: Message }) {
+function DeletedSlip({
+  message,
+  canRecover = false,
+  onRecover
+}: {
+  message: Message;
+  canRecover?: boolean;
+  onRecover?: () => void;
+}) {
   const prefersReduced = useMemo(
     () =>
       typeof window !== "undefined" &&
@@ -150,6 +174,15 @@ function DeletedSlip({ message }: { message: Message }) {
           <span className="deleted-hint">DELETING…</span>
         </>
       )}
+      {message.recovered ? (
+        <span className="deleted-label"> · RECOVERED — PINNED TO THE CASE FILE</span>
+      ) : null}
+      {redacted && canRecover && !message.recovered && onRecover ? (
+        <button type="button" className="msg-action" onClick={onRecover}>
+          RECOVER
+          <Icon name="ChevronRight" size={16} />
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -252,6 +285,9 @@ export function CaseRail({
     ? getSuspect(caseFile, pending.suspectId)?.name.split(" ")[0]
     : undefined;
   const groupName = caseFile.groupName ?? "#group-chat";
+  const privateSuspects = caseFile.suspects.filter(
+    (suspect) => suspect.kind !== "contact"
+  );
   const memberLabel = `${caseFile.suspects.length} member${
     caseFile.suspects.length === 1 ? "" : "s"
   }`;
@@ -306,7 +342,7 @@ export function CaseRail({
         </button>
 
         <div className="channel-list">
-          {caseFile.suspects.map((suspect) => {
+          {privateSuspects.map((suspect) => {
             const thread = threads.find(
               (item) => item.id === `private-${suspect.id}`
             );
@@ -351,6 +387,10 @@ export function Messenger({
   onPresentClue,
   onOpenArtifact,
   onQuoteToGroup,
+  contactRequests,
+  onAddContact,
+  onDismissContact,
+  onRecoverDeleted,
   pending,
   localReady,
   online
@@ -366,6 +406,10 @@ export function Messenger({
   onPresentClue: (id: string) => void;
   onOpenArtifact: (clue: Clue) => void;
   onQuoteToGroup: (message: Message) => void;
+  contactRequests?: Contact[];
+  onAddContact?: (id: string) => void;
+  onDismissContact?: (id: string) => void;
+  onRecoverDeleted?: (message: Message) => void;
   pending: boolean;
   localReady: boolean | null;
   online: boolean;
@@ -373,6 +417,7 @@ export function Messenger({
   const [input, setInput] = useState("");
   const [showEvidence, setShowEvidence] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
+  const streamRef = useRef<HTMLDivElement>(null);
   const lastThread = useRef<string | null>(null);
   const lastCount = useRef(0);
   const lastPending = useRef<boolean | null>(null);
@@ -397,10 +442,20 @@ export function Messenger({
   }`;
   useEffect(() => {
     const threadChanged = lastThread.current !== thread.id;
+    const firstMount = lastThread.current === null;
     const newMessage = thread.messages.length !== lastCount.current;
     const replySettled =
       lastPending.current === true && lastMessage?.pending !== true;
-    if (threadChanged || newMessage || replySettled) {
+    // The contact request card is the entry point and sits above the
+    // transcript. On the first group mount, keep the card in view instead of
+    // jumping to the scripted openers.
+    if (
+      firstMount &&
+      thread.kind === "group" &&
+      (contactRequests?.length ?? 0) > 0
+    ) {
+      streamRef.current?.scrollTo({ top: 0, behavior: "auto" });
+    } else if (threadChanged || newMessage || replySettled) {
       const reduceMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
       ).matches;
@@ -417,7 +472,8 @@ export function Messenger({
     thread.messages.length,
     lastMessage?.pending,
     lastMessage?.text,
-    lastMessage?.bubbles?.length
+    lastMessage?.bubbles?.length,
+    contactRequests?.length
   ]);
 
   const submit = () => {
@@ -447,6 +503,13 @@ export function Messenger({
               {thread.kind === "group" ? (
                 <>
                   <span className="chat-members">{memberLabel}</span>
+                  <span className="dot-sep">·</span>
+                  <span className={`chat-target ${groupTarget ? "is-targeted" : ""}`}>
+                    TO:{" "}
+                    {groupTarget
+                      ? getSuspect(caseFile, groupTarget)?.name.split(" ")[0] ?? "ROOM"
+                      : "ROOM"}
+                  </span>
                   {pendingName ? (
                     <>
                       <span className="dot-sep">·</span>
@@ -481,8 +544,27 @@ export function Messenger({
         </div>
       </header>
 
-      <div className="chat-stream">
+      <div className="chat-stream" aria-live="polite" ref={streamRef}>
         <div className="chat-stream-inner">
+          {thread.kind === "group" &&
+            contactRequests?.map((contact) => (
+              <ContactRequest
+                key={contact.id}
+                contact={contact}
+                copy={
+                  CONTACT_REQUESTS[contact.id] ?? {
+                    kicker: "CONTACT REQUEST",
+                    note: contact.tagline,
+                    addLabel: `ADD ${contact.name
+                      .split(" ")[0]
+                      .toUpperCase()} TO THE GROUP`,
+                    dismissLabel: "NOT NOW"
+                  }
+                }
+                onAdd={() => onAddContact?.(contact.id)}
+                onDismiss={() => onDismissContact?.(contact.id)}
+              />
+            ))}
           {thread.messages.map((message, index) => {
             if (message.role === "system") {
               const clue = getClue(
@@ -620,7 +702,16 @@ export function Messenger({
                       <em>{pendingName ?? "Someone"} is typing…</em>
                     </div>
                   ) : message.deleted ? (
-                    <DeletedSlip message={message} />
+                    <DeletedSlip
+                      message={message}
+                      canRecover={
+                        Boolean(message.recoverWithClueId) &&
+                        unlockedClues.some(
+                          (clue) => clue.id === message.recoverWithClueId
+                        )
+                      }
+                      onRecover={() => onRecoverDeleted?.(message)}
+                    />
                   ) : (
                     <div className="bubble-stack">
                       {bubbles.map((bubble, bubbleIndex) => (
@@ -677,6 +768,26 @@ export function Messenger({
       </div>
 
       <div className="composer">
+        {thread.kind === "group" && (
+          <div className="composer-target">
+            <span>TO</span>
+            <strong>
+              {groupTarget
+                ? getSuspect(caseFile, groupTarget)?.name ?? "ROOM"
+                : "ROOM"}
+            </strong>
+            {groupTarget && (
+              <button
+                type="button"
+                onClick={() => onGroupTarget(null)}
+                aria-label="Reset to the room"
+                title="Reset to the room"
+              >
+                ×
+              </button>
+            )}
+          </div>
+        )}
         <div className="composer-box">
           <textarea
             value={input}

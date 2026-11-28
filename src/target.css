@@ -1,0 +1,82 @@
+/* Target visibility: ROOM is a real recipient, not an implied default. */
+
+.target-room {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  margin-right: 8px;
+  padding: 0 7px;
+  border: 1px solid var(--decode-line-strong);
+  background: transparent;
+  color: var(--decode-faint);
+  font-family: var(--decode-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.target-room:hover {
+  color: var(--decode-white);
+  border-color: var(--decode-white);
+}
+
+.target-room.is-targeted {
+  color: var(--decode-white);
+  border-color: var(--decode-white);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* The ROOM chip is now the first child, so the first face must not overlap it. */
+.target-stack .target-room + .target-avatar {
+  margin-left: 0;
+}
+
+.chat-target {
+  color: var(--decode-faint);
+  font-family: var(--decode-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.chat-target.is-targeted {
+  color: var(--decode-amber);
+}
+
+.composer-target {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 18px;
+  padding: 0 2px 5px;
+  color: var(--decode-faint);
+  font-family: var(--decode-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+.composer-target strong {
+  color: var(--decode-white);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.composer-target button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 1px solid var(--decode-line-strong);
+  background: transparent;
+  color: var(--decode-faint);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.composer-target button:hover {
+  color: var(--decode-white);
+  border-color: var(--decode-white);
+}
