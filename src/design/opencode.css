@@ -1,0 +1,14 @@
+/*
+ * OpenCode display face — wordmark and landing display only.
+ *
+ * The supplied OTF has full ASCII coverage, but it is a display face: use it
+ * uppercase at large sizes, never for body or interface copy.
+ */
+
+@font-face {
+  font-family: "OpenCode";
+  src: url("/fonts/opencode.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
