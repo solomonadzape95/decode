@@ -6,6 +6,12 @@ A hybrid-AI murder mystery. The interviews run on your device; the voice notes
 and the verdict come from the cloud. Turn the Wi-Fi off and the interrogation
 keeps going.
 
+> **Final build:** six characters (the four suspects plus Priya Raman and Rosa
+> Alvarez), 12 exhibits, six deleted messages with recovery, a four-voice
+> roll-call, and a gated Judge Mode. Priya's Satcom call log is a compulsory
+> procedural alibi check; the 11:40 photo, the root audit, and the cap table
+> remain the conviction.
+
 ## Inspiration
 
 Most AI games stop working the moment the network does. We wanted the opposite:
@@ -41,7 +47,13 @@ shell:
   `SETTINGS`. The group chat is the hero; the four private DMs sit in the rail.
 - **Group chat** — `#offsite-weekend` opens with system events, four distinct
   openers, a pinned smart-lock export, and Maya's 7:01 AM voice note. Maya,
-  Devon, Elena, and Marcus panic in public.
+  Devon, Elena, and Marcus panic in public. A four-voice roll-call answers
+  "where were you all?" with four different rhythms, and six deleted messages
+  leave holes the player can recover.
+- **Contacts** — Priya Raman (lead investor) and Rosa Alvarez (Hollow Pine
+  bartender) arrive as contact requests. Priya is compulsory: she refuses to
+  send the Satcom bridge record in a DM, so the player has to put her in the
+  room. Adding her changes the group; the room reacts.
 - **Private DMs** — the cover stories, the deflections, and the evidence each
   person will not say in front of the group.
 - **Case board** — a default-closed drawer with three tabs: Clues, Timeline, and
@@ -62,6 +74,10 @@ shell:
   No sound before the first gesture.
 - **Signal log** — every call, its route, and its latency. The judge-facing proof
   that the hybrid path is real.
+- **Judge Mode** — `?judge=1` opens PROOF / ROUTES / CASE / STORAGE / DEMO
+  tabs: actual inference source, latency, fallback reason, the director's score
+  breakdown, the prompt profile (`local` vs `cloud`), the case graph, storage
+  state, and an exportable session log.
 
 ## How we used Firebase AI Logic
 
@@ -126,8 +142,10 @@ The hosted production path uses reCAPTCHA Enterprise, documented in the README.
 
 ## Why hybrid, specifically
 
-- **Privacy:** each suspect's sheet, secrets, and the player's private interview
-  stay on the device.
+- **Privacy:** a local turn uses the suspect's full dossier and stays on the
+  device. The cloud fallback gets a reduced public profile — never
+  `actualNight`, `hiding`, or `knows` — so the fallback is honest about what
+  leaves the machine.
 - **Offline:** the core loop — hundreds of dialogue turns — keeps working with no
   network.
 - **Cost:** the expensive, high-volume part runs on-device for free.
@@ -161,9 +179,9 @@ The hosted production path uses reCAPTCHA Enterprise, documented in the README.
 
 ## What we are proud of
 
-- A complete case with four distinct suspects, three voiced notes, eight
-  exhibits, a fair red herring, and a solution that requires two independent
-  documents.
+- A complete case with six characters, twelve exhibits, three voiced notes,
+  six deleted messages, a fair red herring, and a solution that requires two
+  independent documents plus a procedural alibi check.
 - The dual-mode loop: extract privately, confront publicly, follow the fallout
   back into private.
 - A status chip driven by the SDK, not by the UI's hopes.
@@ -199,27 +217,39 @@ CSS.
 1. Open the hosted URL in Chrome 139+ on desktop.
 2. Press **ENTER THE CASE**, open **SIGNAL LOST**, and press **START CASE**.
 3. Choose **Medium** difficulty and start. Difficulty is locked for the run.
-4. Wait for the local model. The mode lamp reads `HQ` when the cloud is
-   available and `FIELD` when the app is running offline/local-only.
-5. In `#offsite-weekend`, ask Maya about the cap table and the board memo. The
-   `cap-table` exhibit lands. Ask about the root audit or the admin token for the
-   `admin-token` exhibit.
-6. Ask Devon where he was. Ask about the bar, the receipt, or The Hollow Pine.
+4. The desk opens after at most 2.5 seconds; the local model keeps warming in
+   the background. The mode lamp reads `HQ` when the cloud is available and
+   `FIELD` when the app is running offline/local-only.
+5. Priya's contact request is at the top of the group. Click **ADD PRIYA TO THE
+   GROUP**. Her Satcom bridge record pins as `investor-call-log`. Ask "Priya,
+   what did you hear on the 11:30 call?" to see the authored alibi line.
+6. Ask the room "Where were you all at 11:30?" to see the four-voice roll-call.
+7. Ask Maya about the cap table and the board memo. The `cap-table` exhibit
+   lands. Ask about the root audit or the admin token for the `admin-token`
+   exhibit.
+8. Ask Devon where he was. Ask about the bar, the receipt, or The Hollow Pine.
    The receipt is a real contradiction and a red herring: it puts him downhill
    during the murder window.
-7. Ask Elena about the photo, the 11:40 timestamp, or the reflection. If she
+9. Ask Elena about the photo, the 11:40 timestamp, or the reflection. If she
    deflects, present the admin audit. The 11:40:12 photo lands.
-8. Open **CASE FILE** and show the Clues / Timeline / People board. The key
-   contradiction is the photo plus the audit.
-9. Turn Wi-Fi off. The banner changes; ask Marcus a question in the group. The
-   reply still runs on-device. Turn Wi-Fi back on.
-10. Play Maya's note or Elena's whisper from the evidence viewer. It is cached
-    after the first online run.
-11. Present the case: **Marcus Vale**, equity clawback motive, stairs method,
-    **deck photo** + **admin audit** + **cap table**, the 11:40 timeline, and a
-    closing statement that connects the photo, the 11:40:58 → 11:42:03 rewrite,
-    and Annex B.
-12. Open the **Signal Log** to see every route and latency.
+10. Open **CASE FILE** and show the Clues / Timeline / People board. The key
+    contradiction is the photo plus the audit.
+11. Turn Wi-Fi off. The banner changes; ask Marcus a question in the group. The
+    reply still runs on-device. Turn Wi-Fi back on. Only do this on a laptop
+    where the Prompt API/model is verified; otherwise skip it and do not label
+    a cloud reply as on-device.
+12. Play Maya's note or Elena's whisper from the evidence viewer. It uses a
+    pre-baked file when present, then the cached TTS, then a system-voice
+    transcript.
+13. Present the case: **Marcus Vale**, equity clawback motive, stairs method,
+    **deck photo** + **admin audit** + **cap table** + **investor call log**,
+    the 11:40 timeline, and a closing statement that connects the photo, the
+    11:40:58 → 11:42:03 rewrite, Annex B, and the 11:40:31 sound on Priya's
+    bridge record. Without the call log, the verdict is `CHARGES DISMISSED —
+    THE ALIBI WAS NEVER VERIFIED` even if the photo and audit are correct.
+14. Open the **Signal Log** to see every route and latency. Add `?judge=1` to
+    the URL to open Judge Mode; the PROOF and ROUTES tabs show the actual
+    source, latency, fallback, and director trace.
 
 If the local model is unavailable, the app still works through the cloud
 fallback; the stamp will say `CLOUD`. That is the fallback, not a failure.
