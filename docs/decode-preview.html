@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="en" data-ui-font="Instrument Sans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>DECODE — visual kit preview</title>
+    <link rel="stylesheet" href="../src/design/fonts.css" />
+    <link rel="stylesheet" href="../src/design/decode.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        background-color: var(--decode-black);
+        color: var(--decode-white);
+      }
+
+      img {
+        display: block;
+      }
+
+      .pv-wrap {
+        width: min(1320px, calc(100% - 64px));
+        margin: 0 auto;
+      }
+
+      .pv-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        border-bottom: 1px solid var(--decode-line);
+        padding: 18px 0;
+      }
+
+      .pv-brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .pv-topmeta {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+
+      .pv-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(340px, 0.6fr);
+        align-items: stretch;
+        gap: 36px;
+        border-bottom: 1px solid var(--decode-line);
+        padding: 64px 0 48px;
+      }
+
+      .pv-kicker {
+        margin-bottom: 30px;
+      }
+
+      .pv-lede {
+        max-width: 56ch;
+        margin: 30px 0 34px;
+        color: var(--decode-gray);
+        font-family: var(--ui-font);
+        font-size: 15px;
+        line-height: 1.65;
+      }
+
+      .pv-lede strong {
+        color: var(--decode-white);
+        font-weight: 500;
+      }
+
+      .pv-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .pv-action {
+        display: grid;
+        gap: 9px;
+      }
+
+      .pv-action__label {
+        color: var(--decode-gray);
+        font-family: var(--decode-font-mono);
+        font-size: 9px;
+        letter-spacing: 0.16em;
+        line-height: 1;
+        text-transform: uppercase;
+      }
+
+      .pv-panel {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        min-height: 390px;
+        border: 1px solid var(--decode-line-strong);
+        background-color: var(--decode-surface);
+      }
+
+      .pv-panel__bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid var(--decode-line);
+        padding: 11px 13px;
+      }
+
+      .pv-panel__stage {
+        display: grid;
+        place-items: center;
+        margin: 13px;
+        border: 1px solid var(--decode-line);
+        min-height: 210px;
+      }
+
+      .pv-panel__meta {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border-top: 1px solid var(--decode-line);
+      }
+
+      .pv-panel__meta > div {
+        display: grid;
+        gap: 7px;
+        padding: 13px;
+      }
+
+      .pv-panel__meta > div + div {
+        border-left: 1px solid var(--decode-line);
+      }
+
+      .pv-panel__value {
+        color: var(--decode-white);
+        font-family: var(--decode-font-mono);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+      }
+
+      .pv-token-strip {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 1px;
+        border-top: 1px solid var(--decode-line);
+        border-bottom: 1px solid var(--decode-line);
+        background-color: var(--decode-line);
+      }
+
+      .pv-token {
+        display: grid;
+        gap: 10px;
+        background-color: var(--decode-black);
+        padding: 14px;
+      }
+
+      .pv-token__chip {
+        height: 26px;
+        border: 1px solid rgba(232, 234, 235, 0.14);
+        background-color: var(--chip);
+      }
+
+      .pv-token__name {
+        color: var(--decode-white);
+        font-family: var(--decode-font-mono);
+        font-size: 9px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .pv-token__hex {
+        color: var(--decode-gray);
+        font-family: var(--decode-font-mono);
+        font-size: 9px;
+        letter-spacing: 0.08em;
+      }
+
+      .pv-section {
+        border-bottom: 1px solid var(--decode-line);
+        padding: 42px 0;
+      }
+
+      .pv-section__lede {
+        max-width: 66ch;
+        margin: 20px 0 28px;
+        color: var(--decode-gray);
+        font-family: var(--ui-font);
+        font-size: 14px;
+        line-height: 1.65;
+      }
+
+      .pv-pattern-grid {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr 1fr 1fr;
+        gap: 16px;
+      }
+
+      .pv-pattern {
+        height: 176px;
+        border: 1px solid var(--decode-line-strong);
+      }
+
+      .pv-pattern__caption {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px solid var(--decode-line);
+        border-top: 0;
+        padding: 10px 12px;
+      }
+
+      .pv-logo-stage {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 36px;
+        border: 1px solid var(--decode-line-strong);
+        padding: 40px;
+      }
+
+      .pv-logo-note {
+        display: grid;
+        gap: 8px;
+        max-width: 38ch;
+        margin-left: auto;
+      }
+
+      .pv-type-row {
+        display: grid;
+        grid-template-columns: minmax(260px, 0.95fr) minmax(0, 1.05fr);
+        gap: 40px;
+        align-items: start;
+      }
+
+      .pv-wordmark-scale {
+        display: grid;
+        gap: 18px;
+      }
+
+      .pv-wordmark-line {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 24px;
+        border-bottom: 1px solid var(--decode-line);
+        padding-bottom: 14px;
+      }
+
+      .pv-font-cycle {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 28px;
+      }
+
+      .pv-font-card {
+        border: 1px solid var(--decode-line);
+        padding: 16px;
+      }
+
+      .pv-font-card p {
+        margin: 13px 0 0;
+        color: var(--decode-white);
+        font-family: var(--ui-font);
+        font-size: 16px;
+        line-height: 1.4;
+      }
+
+      .pv-size-ladder {
+        margin-top: 26px;
+        border-top: 1px solid var(--decode-line);
+      }
+
+      .pv-size-row {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        border-bottom: 1px solid var(--decode-line);
+        padding: 17px 0;
+      }
+
+      .pv-size-row__label {
+        width: 112px;
+        flex: none;
+      }
+
+      .pv-size-row__icons {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+      }
+
+      .pv-size-row img,
+      .pv-contact img {
+        filter: invert(1);
+      }
+
+      .pv-contact {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        border-top: 1px solid var(--decode-line);
+        border-left: 1px solid var(--decode-line);
+        margin-top: 26px;
+      }
+
+      .pv-contact figure {
+        display: grid;
+        place-items: center;
+        gap: 12px;
+        min-height: 92px;
+        margin: 0;
+        border-right: 1px solid var(--decode-line);
+        border-bottom: 1px solid var(--decode-line);
+        padding: 14px 8px;
+      }
+
+      .pv-contact figcaption {
+        color: var(--decode-gray);
+        font-family: var(--decode-font-mono);
+        font-size: 8px;
+        letter-spacing: 0.08em;
+        line-height: 1.2;
+        text-align: center;
+        word-break: break-word;
+      }
+
+      .pv-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 26px 0 40px;
+      }
+
+      @media (max-width: 980px) {
+        .pv-hero,
+        .pv-type-row {
+          grid-template-columns: 1fr;
+        }
+
+        .pv-pattern-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .pv-token-strip {
+          grid-template-columns: repeat(4, 1fr);
+        }
+
+        .pv-contact {
+          grid-template-columns: repeat(6, 1fr);
+        }
+
+        .pv-size-row {
+          flex-wrap: wrap;
+          gap: 14px 24px;
+        }
+
+        .pv-size-row__label {
+          width: 100%;
+        }
+
+        .pv-size-row__icons {
+          flex-wrap: wrap;
+          gap: 24px;
+        }
+      }
+
+      @media (max-width: 680px) {
+        .pv-wrap {
+          width: calc(100% - 32px);
+        }
+
+        .pv-hero > *,
+        .pv-type-row > * {
+          min-width: 0;
+        }
+
+        .pv-topmeta,
+        .pv-font-cycle {
+          display: none;
+        }
+
+        .pv-actions {
+          display: grid;
+          grid-template-columns: 1fr;
+        }
+
+        .pv-action,
+        .pv-action .decode-btn {
+          width: 100%;
+        }
+
+        .pv-lede {
+          max-width: 100%;
+        }
+
+        .pv-contact {
+          grid-template-columns: repeat(3, 1fr);
+        }
+
+        .pv-token-strip {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body class="decode-root decode-grid">
+    <div class="pv-wrap">
+      <header class="pv-topbar">
+        <div class="pv-brand">
+          <span class="decode-logo-tile decode-logo-tile--sm">
+            <span class="decode-logo-tile__mark">D</span>
+          </span>
+          <span class="decode-wordmark decode-wordmark--nav">DECODE</span>
+        </div>
+        <div class="pv-topmeta">
+          <span class="decode-label">DECODE / visual kit</span>
+          <span class="decode-label decode-label--bright">001</span>
+        </div>
+      </header>
+
+      <main>
+        <section class="pv-hero">
+          <div>
+            <div class="decode-section-head pv-kicker">
+              <span class="decode-section-head__index">00</span>
+              <span class="decode-section-head__label">The visual language</span>
+            </div>
+            <h1 class="decode-wordmark decode-wordmark--hero">DECODE</h1>
+            <p class="pv-lede">
+              A hybrid-AI murder mystery. The interviews run on your device; the
+              verdict comes from the cloud. <strong>No gradients.</strong> Flat
+              black, 1px rules, technical mono, and evidence-grade contrast.
+            </p>
+            <div class="pv-actions">
+              <div class="pv-action">
+                <a class="decode-btn decode-btn--primary" href="#icons">Enter the case</a>
+                <span class="pv-action__label">Primary / rest</span>
+              </div>
+              <div class="pv-action">
+                <span class="decode-btn decode-btn--primary is-hover">Enter the case</span>
+                <span class="pv-action__label">Primary / hover</span>
+              </div>
+              <div class="pv-action">
+                <a class="decode-btn decode-btn--secondary" href="#icons">View case files</a>
+                <span class="pv-action__label">Secondary / rest</span>
+              </div>
+              <div class="pv-action">
+                <span class="decode-btn decode-btn--secondary is-hover">View case files</span>
+                <span class="pv-action__label">Secondary / hover</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="pv-panel">
+            <div class="pv-panel__bar">
+              <span class="decode-label">Surface / 01</span>
+              <span class="decode-meta">88 px</span>
+            </div>
+            <div class="pv-panel__stage decode-hatch">
+              <span class="decode-logo-tile decode-logo-tile--lg">
+                <span class="decode-logo-tile__mark">D</span>
+              </span>
+            </div>
+            <div class="pv-panel__meta">
+              <div>
+                <span class="decode-label">Grid</span>
+                <span class="pv-panel__value">1 px / #1f2426</span>
+              </div>
+              <div>
+                <span class="decode-label">Stripe</span>
+                <span class="pv-panel__value">7 px / 45°</span>
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        <section class="pv-token-strip" aria-label="Color tokens">
+          <div class="pv-token">
+            <span class="pv-token__chip" style="--chip: #08090a"></span>
+            <span class="pv-token__name">BG</span>
+            <span class="pv-token__hex">#08090a</span>
+          </div>
+          <div class="pv-token">
+            <span class="pv-token__chip" style="--chip: #0e1011"></span>
+            <span class="pv-token__name">Surface</span>
+            <span class="pv-token__hex">#0e1011</span>
+          </div>
+          <div class="pv-token">
+            <span class="pv-token__chip" style="--chip: #141718"></span>
+            <span class="pv-token__name">Surface-2</span>
+            <span class="pv-token__hex">#141718</span>
+          </div>
+          <div class="pv-token">
+            <span class="pv-token__chip" style="--chip: #1f2426"></span>
+            <span class="pv-token__name">Line</span>
+            <span class="pv-token__hex">#1f2426</span>
+          </div>
+          <div class="pv-token">
+            <span class="pv-token__chip" style="--chip: #2c3335"></span>
+            <span class="pv-token__name">Line-strong</span>
+            <span class="pv-token__hex">#2c3335</span>
+          </div>
+          <div class="pv-token">
+            <span class="pv-token__chip" style="--chip: #e8eaeb"></span>
+            <span class="pv-token__name">Text</span>
+            <span class="pv-token__hex">#e8eaeb</span>
+          </div>
+          <div class="pv-token">
+            <span class="pv-token__chip" style="--chip: #7b8487"></span>
+            <span class="pv-token__name">Muted</span>
+            <span class="pv-token__hex">#7b8487</span>
+          </div>
+          <div class="pv-token">
+            <span class="pv-token__chip" style="--chip: #4d5558"></span>
+            <span class="pv-token__name">Faint</span>
+            <span class="pv-token__hex">#4d5558</span>
+          </div>
+          <div class="pv-token">
+            <span class="pv-token__chip" style="--chip: #e0a33e"></span>
+            <span class="pv-token__name">Amber</span>
+            <span class="pv-token__hex">#e0a33e</span>
+          </div>
+          <div class="pv-token">
+            <span class="pv-token__chip" style="--chip: #c04a45"></span>
+            <span class="pv-token__name">Oxblood</span>
+            <span class="pv-token__hex">#c04a45</span>
+          </div>
+        </section>
+
+        <section class="pv-section">
+          <div class="decode-section-head">
+            <span class="decode-section-head__index">01</span>
+            <span class="decode-section-head__label">Surface patterns</span>
+          </div>
+          <div class="pv-pattern-grid" style="margin-top: 24px">
+            <div>
+              <div class="pv-pattern decode-grid"></div>
+              <div class="pv-pattern__caption">
+                <span class="decode-label decode-label--bright">Fine grid</span>
+                <span class="decode-label">88 px tile</span>
+              </div>
+            </div>
+            <div>
+              <div class="pv-pattern decode-hatch--solid decode-hatch"></div>
+              <div class="pv-pattern__caption">
+                <span class="decode-label decode-label--bright">Beacon stripe</span>
+                <span class="decode-label">1 px / 7 px</span>
+              </div>
+            </div>
+            <div>
+              <div class="pv-pattern decode-hatch--line"></div>
+              <div class="pv-pattern__caption">
+                <span class="decode-label decode-label--bright">Line stripe</span>
+                <span class="decode-label">4 px pitch</span>
+              </div>
+            </div>
+            <div>
+              <div class="pv-pattern decode-checker"></div>
+              <div class="pv-pattern__caption">
+                <span class="decode-label decode-label--bright">Checker</span>
+                <span class="decode-label">8 px tile</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="pv-section">
+          <div class="decode-section-head">
+            <span class="decode-section-head__index">02</span>
+            <span class="decode-section-head__label">Wordmark and logo tile</span>
+          </div>
+          <div class="pv-type-row" style="margin-top: 24px">
+            <div class="pv-wordmark-scale">
+              <div class="pv-wordmark-line">
+                <span class="decode-wordmark" style="font-size: 72px">DECODE</span>
+                <span class="decode-label">72</span>
+              </div>
+              <div class="pv-wordmark-line">
+                <span class="decode-wordmark" style="font-size: 40px">DECODE</span>
+                <span class="decode-label">40</span>
+              </div>
+              <div class="pv-wordmark-line">
+                <span class="decode-wordmark decode-wordmark--nav">DECODE</span>
+                <span class="decode-label">24</span>
+              </div>
+            </div>
+            <div class="pv-logo-stage decode-grid">
+              <span class="decode-logo-tile decode-logo-tile--sm">
+                <span class="decode-logo-tile__mark">D</span>
+              </span>
+              <span class="decode-logo-tile">
+                <span class="decode-logo-tile__mark">D</span>
+              </span>
+              <span class="decode-logo-tile decode-logo-tile--lg">
+                <span class="decode-logo-tile__wordmark">DECODE</span>
+              </span>
+              <div class="pv-logo-note">
+                <span class="decode-label decode-label--bright">Logo tile</span>
+                <span class="pv-lede" style="margin: 0; font-size: 13px">
+                  Square, one-pixel rule, 4 px line-strong stripe, inner keyline.
+                  Holds a single OpenCode D at nav size or the full wordmark at
+                  96 px.
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="pv-section">
+          <div class="decode-section-head">
+            <span class="decode-section-head__index">03</span>
+            <span class="decode-section-head__label">Type system</span>
+          </div>
+          <div class="pv-type-row" style="margin-top: 24px">
+            <div>
+              <h2 class="decode-heading">A case file, kept in mono.</h2>
+              <p class="pv-lede" style="margin-top: 16px">
+                OpenCode owns the six-letter wordmark. The UI voice is the
+                Settings cycle; labels, timestamps, and evidence metadata stay
+                JetBrains Mono, uppercase and tracked.
+              </p>
+              <div class="decode-section-head" style="margin-top: 24px">
+                <span class="decode-section-head__index">03.1</span>
+                <span class="decode-section-head__label">Labels and data</span>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 18px; margin-top: 14px; align-items: center">
+                <span class="decode-label">Case 001 / Signal Lost</span>
+                <span class="decode-meta">04:17:32</span>
+                <span class="decode-status decode-status--amber">Field offline</span>
+                <span class="decode-status decode-status--oxblood">Contradiction</span>
+              </div>
+            </div>
+            <div>
+              <div class="pv-font-cycle">
+                <div class="pv-font-card" data-ui-font="Instrument Sans">
+                  <span class="decode-label">01 / Instrument Sans</span>
+                  <p>The interviews run on your device.</p>
+                </div>
+                <div class="pv-font-card" data-ui-font="Inter">
+                  <span class="decode-label">02 / Inter</span>
+                  <p>The verdict comes from the cloud.</p>
+                </div>
+                <div class="pv-font-card" data-ui-font="IBM Plex Mono">
+                  <span class="decode-label">03 / IBM Plex Mono</span>
+                  <p>The interviews run on your device.</p>
+                </div>
+                <div class="pv-font-card" data-ui-font="Lora">
+                  <span class="decode-label">04 / Lora</span>
+                  <p>The verdict comes from the cloud.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="pv-section" id="icons">
+          <div class="decode-section-head">
+            <span class="decode-section-head__index">04</span>
+            <span class="decode-section-head__label">Game icons / 56 marks</span>
+          </div>
+          <p class="pv-section__lede">
+            Curated game-icons.net silhouettes at 18, 24, 32, and 48 px on black.
+            Single-color, 512 viewBox, normalized to currentColor. Attribution:
+            Lorc, Delapouite, Skoll, Andy Meneely, Sbed, DarkZaitzev,
+            Seregacthtuf / CC BY 3.0.
+          </p>
+
+          <div class="pv-size-ladder">
+            <div class="pv-size-row">
+              <span class="decode-label pv-size-row__label">18 px / UI</span>
+              <div class="pv-size-row__icons">
+                <img src="/icons/game/magnifying-glass.svg" width="18" height="18" alt="" />
+                <img src="/icons/game/fingerprint.svg" width="18" height="18" alt="" />
+                <img src="/icons/game/crime-scene-tape.svg" width="18" height="18" alt="" />
+                <img src="/icons/game/chat-bubble.svg" width="18" height="18" alt="" />
+                <img src="/icons/game/camera.svg" width="18" height="18" alt="" />
+                <img src="/icons/game/key.svg" width="18" height="18" alt="" />
+                <img src="/icons/game/skull.svg" width="18" height="18" alt="" />
+                <img src="/icons/game/gear.svg" width="18" height="18" alt="" />
+              </div>
+            </div>
+            <div class="pv-size-row">
+              <span class="decode-label pv-size-row__label">24 px / UI</span>
+              <div class="pv-size-row__icons">
+                <img src="/icons/game/magnifying-glass.svg" width="24" height="24" alt="" />
+                <img src="/icons/game/fingerprint.svg" width="24" height="24" alt="" />
+                <img src="/icons/game/crime-scene-tape.svg" width="24" height="24" alt="" />
+                <img src="/icons/game/chat-bubble.svg" width="24" height="24" alt="" />
+                <img src="/icons/game/camera.svg" width="24" height="24" alt="" />
+                <img src="/icons/game/key.svg" width="24" height="24" alt="" />
+                <img src="/icons/game/skull.svg" width="24" height="24" alt="" />
+                <img src="/icons/game/gear.svg" width="24" height="24" alt="" />
+              </div>
+            </div>
+            <div class="pv-size-row">
+              <span class="decode-label pv-size-row__label">32 px / mark</span>
+              <div class="pv-size-row__icons">
+                <img src="/icons/game/magnifying-glass.svg" width="32" height="32" alt="" />
+                <img src="/icons/game/fingerprint.svg" width="32" height="32" alt="" />
+                <img src="/icons/game/crime-scene-tape.svg" width="32" height="32" alt="" />
+                <img src="/icons/game/chat-bubble.svg" width="32" height="32" alt="" />
+                <img src="/icons/game/camera.svg" width="32" height="32" alt="" />
+                <img src="/icons/game/key.svg" width="32" height="32" alt="" />
+                <img src="/icons/game/skull.svg" width="32" height="32" alt="" />
+                <img src="/icons/game/gear.svg" width="32" height="32" alt="" />
+              </div>
+            </div>
+            <div class="pv-size-row">
+              <span class="decode-label pv-size-row__label">48 px / motif</span>
+              <div class="pv-size-row__icons">
+                <img src="/icons/game/magnifying-glass.svg" width="48" height="48" alt="" />
+                <img src="/icons/game/fingerprint.svg" width="48" height="48" alt="" />
+                <img src="/icons/game/crime-scene-tape.svg" width="48" height="48" alt="" />
+                <img src="/icons/game/chat-bubble.svg" width="48" height="48" alt="" />
+                <img src="/icons/game/camera.svg" width="48" height="48" alt="" />
+                <img src="/icons/game/key.svg" width="48" height="48" alt="" />
+                <img src="/icons/game/skull.svg" width="48" height="48" alt="" />
+                <img src="/icons/game/gear.svg" width="48" height="48" alt="" />
+              </div>
+            </div>
+          </div>
+
+          <div class="pv-contact" aria-label="Full icon set at 24 px">
+            <figure><img src="/icons/game/magnifying-glass.svg" width="24" height="24" alt="" loading="lazy"><figcaption>magnifying-glass</figcaption></figure>
+            <figure><img src="/icons/game/fingerprint.svg" width="24" height="24" alt="" loading="lazy"><figcaption>fingerprint</figcaption></figure>
+            <figure><img src="/icons/game/crime-scene-tape.svg" width="24" height="24" alt="" loading="lazy"><figcaption>crime-scene-tape</figcaption></figure>
+            <figure><img src="/icons/game/police-badge.svg" width="24" height="24" alt="" loading="lazy"><figcaption>police-badge</figcaption></figure>
+            <figure><img src="/icons/game/lock-picking.svg" width="24" height="24" alt="" loading="lazy"><figcaption>lock-picking</figcaption></figure>
+            <figure><img src="/icons/game/handcuffs.svg" width="24" height="24" alt="" loading="lazy"><figcaption>handcuffs</figcaption></figure>
+            <figure><img src="/icons/game/law-star.svg" width="24" height="24" alt="" loading="lazy"><figcaption>law-star</figcaption></figure>
+            <figure><img src="/icons/game/gavel.svg" width="24" height="24" alt="" loading="lazy"><figcaption>gavel</figcaption></figure>
+            <figure><img src="/icons/game/siren.svg" width="24" height="24" alt="" loading="lazy"><figcaption>siren</figcaption></figure>
+            <figure><img src="/icons/game/footsteps.svg" width="24" height="24" alt="" loading="lazy"><figcaption>footsteps</figcaption></figure>
+            <figure><img src="/icons/game/chalk-outline.svg" width="24" height="24" alt="" loading="lazy"><figcaption>chalk-outline</figcaption></figure>
+            <figure><img src="/icons/game/mug-shot.svg" width="24" height="24" alt="" loading="lazy"><figcaption>mug-shot</figcaption></figure>
+            <figure><img src="/icons/game/spy.svg" width="24" height="24" alt="" loading="lazy"><figcaption>spy</figcaption></figure>
+            <figure><img src="/icons/game/robber-mask.svg" width="24" height="24" alt="" loading="lazy"><figcaption>robber-mask</figcaption></figure>
+            <figure><img src="/icons/game/files.svg" width="24" height="24" alt="" loading="lazy"><figcaption>files</figcaption></figure>
+            <figure><img src="/icons/game/folder.svg" width="24" height="24" alt="" loading="lazy"><figcaption>folder</figcaption></figure>
+            <figure><img src="/icons/game/folder-open.svg" width="24" height="24" alt="" loading="lazy"><figcaption>folder-open</figcaption></figure>
+            <figure><img src="/icons/game/notebook.svg" width="24" height="24" alt="" loading="lazy"><figcaption>notebook</figcaption></figure>
+            <figure><img src="/icons/game/book.svg" width="24" height="24" alt="" loading="lazy"><figcaption>book</figcaption></figure>
+            <figure><img src="/icons/game/briefcase.svg" width="24" height="24" alt="" loading="lazy"><figcaption>briefcase</figcaption></figure>
+            <figure><img src="/icons/game/chart.svg" width="24" height="24" alt="" loading="lazy"><figcaption>chart</figcaption></figure>
+            <figure><img src="/icons/game/pencil.svg" width="24" height="24" alt="" loading="lazy"><figcaption>pencil</figcaption></figure>
+            <figure><img src="/icons/game/pen.svg" width="24" height="24" alt="" loading="lazy"><figcaption>pen</figcaption></figure>
+            <figure><img src="/icons/game/archive.svg" width="24" height="24" alt="" loading="lazy"><figcaption>archive</figcaption></figure>
+            <figure><img src="/icons/game/chat-bubble.svg" width="24" height="24" alt="" loading="lazy"><figcaption>chat-bubble</figcaption></figure>
+            <figure><img src="/icons/game/thought-bubble.svg" width="24" height="24" alt="" loading="lazy"><figcaption>thought-bubble</figcaption></figure>
+            <figure><img src="/icons/game/phone.svg" width="24" height="24" alt="" loading="lazy"><figcaption>phone</figcaption></figure>
+            <figure><img src="/icons/game/smartphone.svg" width="24" height="24" alt="" loading="lazy"><figcaption>smartphone</figcaption></figure>
+            <figure><img src="/icons/game/walkie-talkie.svg" width="24" height="24" alt="" loading="lazy"><figcaption>walkie-talkie</figcaption></figure>
+            <figure><img src="/icons/game/camera.svg" width="24" height="24" alt="" loading="lazy"><figcaption>camera</figcaption></figure>
+            <figure><img src="/icons/game/cctv-camera.svg" width="24" height="24" alt="" loading="lazy"><figcaption>cctv-camera</figcaption></figure>
+            <figure><img src="/icons/game/video-camera.svg" width="24" height="24" alt="" loading="lazy"><figcaption>video-camera</figcaption></figure>
+            <figure><img src="/icons/game/cassette.svg" width="24" height="24" alt="" loading="lazy"><figcaption>cassette</figcaption></figure>
+            <figure><img src="/icons/game/laptop.svg" width="24" height="24" alt="" loading="lazy"><figcaption>laptop</figcaption></figure>
+            <figure><img src="/icons/game/router.svg" width="24" height="24" alt="" loading="lazy"><figcaption>router</figcaption></figure>
+            <figure><img src="/icons/game/signal.svg" width="24" height="24" alt="" loading="lazy"><figcaption>signal</figcaption></figure>
+            <figure><img src="/icons/game/key.svg" width="24" height="24" alt="" loading="lazy"><figcaption>key</figcaption></figure>
+            <figure><img src="/icons/game/keyring.svg" width="24" height="24" alt="" loading="lazy"><figcaption>keyring</figcaption></figure>
+            <figure><img src="/icons/game/skeleton-key.svg" width="24" height="24" alt="" loading="lazy"><figcaption>skeleton-key</figcaption></figure>
+            <figure><img src="/icons/game/door.svg" width="24" height="24" alt="" loading="lazy"><figcaption>door</figcaption></figure>
+            <figure><img src="/icons/game/door-locked.svg" width="24" height="24" alt="" loading="lazy"><figcaption>door-locked</figcaption></figure>
+            <figure><img src="/icons/game/clock.svg" width="24" height="24" alt="" loading="lazy"><figcaption>clock</figcaption></figure>
+            <figure><img src="/icons/game/compass.svg" width="24" height="24" alt="" loading="lazy"><figcaption>compass</figcaption></figure>
+            <figure><img src="/icons/game/map.svg" width="24" height="24" alt="" loading="lazy"><figcaption>map</figcaption></figure>
+            <figure><img src="/icons/game/skull.svg" width="24" height="24" alt="" loading="lazy"><figcaption>skull</figcaption></figure>
+            <figure><img src="/icons/game/poison.svg" width="24" height="24" alt="" loading="lazy"><figcaption>poison</figcaption></figure>
+            <figure><img src="/icons/game/poison-bottle.svg" width="24" height="24" alt="" loading="lazy"><figcaption>poison-bottle</figcaption></figure>
+            <figure><img src="/icons/game/knife.svg" width="24" height="24" alt="" loading="lazy"><figcaption>knife</figcaption></figure>
+            <figure><img src="/icons/game/knife-thrown.svg" width="24" height="24" alt="" loading="lazy"><figcaption>knife-thrown</figcaption></figure>
+            <figure><img src="/icons/game/flashlight.svg" width="24" height="24" alt="" loading="lazy"><figcaption>flashlight</figcaption></figure>
+            <figure><img src="/icons/game/gear.svg" width="24" height="24" alt="" loading="lazy"><figcaption>gear</figcaption></figure>
+            <figure><img src="/icons/game/cog.svg" width="24" height="24" alt="" loading="lazy"><figcaption>cog</figcaption></figure>
+            <figure><img src="/icons/game/wrench.svg" width="24" height="24" alt="" loading="lazy"><figcaption>wrench</figcaption></figure>
+            <figure><img src="/icons/game/sound.svg" width="24" height="24" alt="" loading="lazy"><figcaption>sound</figcaption></figure>
+            <figure><img src="/icons/game/eye.svg" width="24" height="24" alt="" loading="lazy"><figcaption>eye</figcaption></figure>
+            <figure><img src="/icons/game/target.svg" width="24" height="24" alt="" loading="lazy"><figcaption>target</figcaption></figure>
+          </div>
+        </section>
+      </main>
+
+      <footer class="pv-footer">
+        <span class="decode-label">DECODE / visual kit 001</span>
+        <span class="decode-meta">
+          OpenCode display · JetBrains Mono labels · game-icons.net CC BY 3.0
+        </span>
+      </footer>
+    </div>
+  </body>
+</html>
