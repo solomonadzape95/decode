@@ -208,8 +208,9 @@ CSS.
 
 ## Try it
 
-- Hosted demo: `YOUR_HOSTING_URL`
-- Repo: `YOUR_PUBLIC_REPO_URL`
+- Hosted demo: <https://deadair-30303.web.app>
+- Judge Mode: <https://deadair-30303.web.app/?judge=1>
+- Repo: <https://github.com/solomonadzape95/decode>
 - Video: `YOUR_YOUTUBE_URL`
 
 ## Testing instructions
