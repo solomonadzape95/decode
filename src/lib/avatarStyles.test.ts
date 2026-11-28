@@ -67,8 +67,10 @@ describe("avatar style paths", () => {
     expect(avatarPersonId("https://example.com/face.png")).toBeNull();
     expect(avatarAccentColor("maya")).toBe("#6f9e8f");
     expect(avatarAccentColor("julian")).toBe("#8a8f96");
+    expect(avatarAccentColor("priya")).toBe("#6d8ea8");
+    expect(avatarAccentColor("rosa")).toBe("#c97b84");
     expect(avatarAccentColor("unknown")).toBeNull();
     expect(avatarAccentColor("constructor")).toBeNull();
-    expect(Object.keys(AVATAR_ACCENTS)).toHaveLength(5);
+    expect(Object.keys(AVATAR_ACCENTS)).toHaveLength(7);
   });
 });

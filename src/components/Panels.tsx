@@ -52,7 +52,7 @@ function SuspectAvatar({
 }) {
   return (
     <Avatar
-      src={suspect.kind === "contact" ? undefined : avatarSrc(suspect)}
+      src={avatarSrc(suspect)}
       initials={suspect.initials}
       size={size}
       alt={alt}

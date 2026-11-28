@@ -40,15 +40,18 @@ export const VICTIM_AVATAR = {
 } as const;
 
 /**
- * One accent per person, drawn as a 1px ring on the paper disc. These are the
- * same suspect colors used by the case board; Julian stays neutral.
+ * One accent per person, drawn as a 1px ring on the paper disc. Suspects use
+ * the case-board colors, Julian stays neutral, and the two contacts carry their
+ * own hues. The ring is identity, not a guilt signal.
  */
 export const AVATAR_ACCENTS: Readonly<Record<string, string>> = {
   maya: "#6f9e8f",
   devon: "#c58b5a",
   elena: "#8a7fb0",
   marcus: "#a56b5c",
-  julian: "#8a8f96"
+  julian: "#8a8f96",
+  priya: "#6d8ea8",
+  rosa: "#c97b84"
 };
 
 export function avatarAccentColor(id: string | null | undefined): string | null {
