@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 5181",
     "typecheck": "tsc --noEmit",
+    "audio": "node scripts/generate-voice-notes.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },
