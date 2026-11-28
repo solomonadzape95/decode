@@ -89,6 +89,12 @@ The victim is just another id in the same directories:
 `/art/victim/julian.svg` remains as a legacy standalone copy and is not
 rewritten by the style resolver.
 
+Contacts use the same canonical path, for example
+`/art/avatars/notionists/priya.svg` and `/art/avatars/notionists/rosa.svg`.
+`Avatar` rewrites them to the active style exactly like a suspect and adds their
+accent ring from `AVATAR_ACCENTS`. They are not added to `AVATAR_CAST`, so the
+four-person Settings preview grid stays unchanged.
+
 Missing or failed images fall back to mono initials on the same paper disc at
 the same size. The component never fetches a replacement face.
 
@@ -176,6 +182,8 @@ Notionists also uses `paperColor=efe6d3`, `inkColor=1b1815`, and
 | Elena | `hairVariant=bobBangs`, `facialHairProbability=0`, `eyesVariant=open`, `mouthVariant=smile`, `clothesVariant=rounded`, `noseVariant=smallRound` |
 | Devon | `hairVariant=fade`, `facialHairVariant=beardMustache`, `facialHairProbability=100`, `eyesVariant=open`, `mouthVariant=smirk`, `clothesVariant=squared` |
 | Marcus | `hairVariant=shortComboverChops`, `facialHairVariant=goatee`, `facialHairProbability=100`, `eyesVariant=open`, `mouthVariant=smirk`, `clothesVariant=squared` |
+| Priya | `hairVariant=bobCut`, `hairColor=6c4545`, `facialHairProbability=0`, `eyesVariant=glasses`, `mouthVariant=smirk`, `clothesVariant=squared`, `clothingColor=362c47`, `noseVariant=wrinkles` |
+| Rosa | `hairVariant=curly`, `facialHairProbability=0`, `eyesVariant=happy`, `mouthVariant=bigSmile`, `clothesVariant=rounded`, `clothingColor=f3b63a`, `noseVariant=smallRound` |
 | Julian | `hairVariant=balding`, `hairColor=dee1f5`, `facialHairVariant=beardMustache`, `facialHairProbability=100`, `facialHairColor=6c4545`, `eyesVariant=glasses`, `clothesVariant=squared`, `clothingColor=362c47`, `noseVariant=wrinkles`, `mouthVariant=smirk` |
 
 ### Adventurer
@@ -186,6 +194,8 @@ Notionists also uses `paperColor=efe6d3`, `inkColor=1b1815`, and
 | Elena | `hairVariant=long09`, `hairProbability=100`, `earringsVariant=variant02`, `earringsProbability=100`, `detailsProbability=0`, `glassesProbability=0` |
 | Devon | `hairVariant=short07`, `hairProbability=100`, `earringsProbability=0`, `detailsVariant=mustache`, `detailsProbability=100`, `glassesProbability=0` |
 | Marcus | `hairVariant=short10`, `hairProbability=100`, `earringsProbability=0`, `detailsVariant=mustache`, `detailsProbability=100`, `glassesProbability=0` |
+| Priya | `hairVariant=long19`, `hairProbability=100`, `hairColor=562306`, `earringsVariant=variant03`, `earringsProbability=100`, `glassesVariant=variant03`, `glassesProbability=100`, `detailsProbability=0` |
+| Rosa | `hairVariant=long06`, `hairProbability=100`, `earringsVariant=variant04`, `earringsProbability=100`, `detailsProbability=0`, `glassesProbability=0` |
 | Julian | `hairVariant=short19`, `hairProbability=100`, `hairColor=afafaf`, `glassesVariant=variant03`, `glassesProbability=100`, `detailsVariant=mustache`, `detailsProbability=100`, `skinColor=ecad80` |
 
 Adventurer has no full-beard component; the mustache is the only facial-hair
@@ -199,6 +209,8 @@ option and is used for Devon, Marcus, and Julian.
 | Elena | `hairVariant=full`, `hairColor=d2eff3`, `earringsVariant=stud`, `earringsProbability=100`, `facialHairProbability=0`, `eyebrowsVariant=eyelashesDown`, `eyesVariant=smiling`, `mouthVariant=smile`, `glassesProbability=0` |
 | Devon | `hairVariant=fonze`, `hairColor=000000`, `earringsProbability=0`, `facialHairVariant=beard`, `facialHairProbability=100`, `facialHairColor=000000`, `eyebrowsVariant=up`, `eyesVariant=round`, `mouthVariant=smirk`, `glassesProbability=0` |
 | Marcus | `hairVariant=mrT`, `hairColor=000000`, `earringsProbability=0`, `facialHairVariant=scruff`, `facialHairProbability=100`, `facialHairColor=000000`, `eyebrowsVariant=up`, `eyesVariant=round`, `mouthVariant=smirk`, `glassesProbability=0` |
+| Priya | `hairVariant=pixie`, `hairColor=000000`, `earringsVariant=stud`, `earringsProbability=100`, `facialHairProbability=0`, `eyebrowsVariant=eyelashesUp`, `eyesVariant=eyesShadow`, `mouthVariant=smirk`, `glassesVariant=round`, `glassesProbability=100`, `clothesVariant=collared`, `shirtColor=000000` |
+| Rosa | `hairVariant=dannyPhantom`, `hairColor=77311d`, `earringsVariant=hoop`, `earringsProbability=100`, `facialHairProbability=0`, `eyebrowsVariant=eyelashesDown`, `eyesVariant=smiling`, `mouthVariant=laughing`, `glassesProbability=0`, `clothesVariant=crew`, `shirtColor=fc909f` |
 | Julian | `hairVariant=dougFunny`, `hairColor=d2eff3`, `facialHairVariant=beard`, `facialHairProbability=100`, `facialHairColor=000000`, `glassesVariant=round`, `glassesProbability=100`, `clothesVariant=collared`, `shirtColor=000000`, `mouthVariant=smirk` |
 
 ### Lorelei
@@ -209,6 +221,8 @@ option and is used for Devon, Marcus, and Julian.
 | Elena | `hairVariant=variant35`, `hairProbability=100`, `beardProbability=0`, `earringsVariant=variant01`, `earringsProbability=100`, `glassesProbability=0`, `mouthVariant=happy06`, `eyesVariant=variant01`, `eyebrowsVariant=variant01`, `frecklesProbability=0`, `hairAccessoriesProbability=0` |
 | Devon | `hairVariant=variant07`, `hairProbability=100`, `beardVariant=variant02`, `beardProbability=100`, `earringsProbability=0`, `glassesVariant=variant03`, `glassesProbability=100`, `frecklesProbability=0`, `hairAccessoriesProbability=0` |
 | Marcus | `hairVariant=variant08`, `hairProbability=100`, `beardVariant=variant02`, `beardProbability=100`, `earringsProbability=0`, `glassesProbability=0`, `frecklesProbability=0`, `hairAccessoriesProbability=0` |
+| Priya | `hairVariant=variant33`, `hairProbability=100`, `beardProbability=0`, `earringsVariant=variant03`, `earringsProbability=100`, `glassesVariant=variant03`, `glassesProbability=100`, `mouthVariant=happy05`, `eyesVariant=variant01`, `eyebrowsVariant=variant01`, `frecklesProbability=0`, `hairAccessoriesProbability=0` |
+| Rosa | `hairVariant=variant24`, `hairProbability=100`, `beardProbability=0`, `earringsVariant=variant02`, `earringsProbability=100`, `glassesProbability=0`, `mouthVariant=happy03`, `eyesVariant=variant01`, `eyebrowsVariant=variant01`, `frecklesProbability=0`, `hairAccessoriesProbability=0` |
 | Julian | `hairVariant=variant25`, `hairProbability=100`, `beardVariant=variant02`, `beardProbability=100`, `glassesVariant=variant03`, `glassesProbability=100`, `earringsProbability=0`, `frecklesProbability=0`, `hairAccessoriesProbability=0` |
 
 ### Pixel Art
@@ -219,6 +233,8 @@ option and is used for Devon, Marcus, and Julian.
 | Elena | `hairVariant=long13`, `hairProbability=100`, `beardProbability=0`, `accessoriesVariant=variant03`, `accessoriesProbability=100`, `glassesProbability=0`, `hatProbability=0`, `mouthVariant=happy03`, `mouthColor=c98276` |
 | Devon | `hairVariant=short08`, `hairProbability=100`, `beardVariant=variant05`, `beardProbability=100`, `accessoriesProbability=0`, `glassesProbability=0`, `hatProbability=0`, `mouthColor=c98276` |
 | Marcus | `hairVariant=short04`, `hairProbability=100`, `beardVariant=variant05`, `beardProbability=100`, `accessoriesProbability=0`, `glassesProbability=0`, `hatProbability=0`, `mouthColor=c98276` |
+| Priya | `hairVariant=long20`, `hairProbability=100`, `hairColor=28150a`, `beardProbability=0`, `accessoriesVariant=variant02`, `accessoriesProbability=100`, `glassesVariant=light05`, `glassesProbability=100`, `hatProbability=0`, `clothesVariant=variant01`, `clothingColor=03396c`, `mouthVariant=happy03`, `mouthColor=c98276` |
+| Rosa | `hairVariant=long01`, `hairProbability=100`, `beardProbability=0`, `accessoriesVariant=variant04`, `accessoriesProbability=100`, `glassesProbability=0`, `hatProbability=0`, `clothesVariant=variant03`, `clothingColor=ff6f69`, `mouthVariant=happy03`, `mouthColor=c98276` |
 | Julian | `hairVariant=short07`, `hairProbability=100`, `hairColor=28150a`, `beardVariant=variant01`, `beardProbability=100`, `glassesVariant=light05`, `glassesProbability=100`, `clothesVariant=variant01`, `clothingColor=03396c`, `hatProbability=0`, `accessoriesProbability=0` |
 
 Full example for Notionists Maya:
@@ -228,9 +244,9 @@ https://api.dicebear.com/11.x/notionists/svg?size=256&backgroundColor=efe6d3&pap
 ```
 
 Preserve the SVG `<metadata>` block if you optimize with SVGO. It carries the
-provenance. The cast and Julian sets were regenerated on 2026-11-28 and target
-DiceBear `11.x`; if the major version changes, re-render and re-QA rather than
-mixing versions.
+provenance. The cast, contacts, and Julian sets were regenerated on 2026-11-28
+and target DiceBear `11.x`; if the major version changes, re-render and re-QA
+rather than mixing versions.
 
 ## Reproducing DITHER
 
@@ -241,9 +257,9 @@ its 4×4 Bayer ordered-dither matrix on the Lorelei portraits:
 
 1. Fetch the Lorelei PNG for each person at 256 px with
    `backgroundColor=efe6d3` and `borderRadius=0`, using the exact Lorelei
-   options for that person from the table above. This is why Maya and Elena
-   keep their long-hair silhouettes and Devon and Marcus keep their beards in
-   DITHER.
+   options for that person from the table above. This is why Maya, Elena, Priya,
+   and Rosa keep their long-hair silhouettes and Devon/Marcus keep their beards
+   in DITHER.
 2. Convert to grayscale, autocontrast, and apply contrast `1.3`.
 3. Lift values at or above `235` to pure white so the paper disc stays clean,
    then resize to a 40 × 40 grid.
