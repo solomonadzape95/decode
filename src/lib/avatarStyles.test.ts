@@ -61,6 +61,12 @@ describe("avatar style paths", () => {
   it("reads person ids and accents from local portrait paths", () => {
     expect(avatarPersonId("/art/avatars/notionists/maya.svg")).toBe("maya");
     expect(avatarPersonId("/art/victim/julian.svg")).toBe("julian");
+    expect(
+      resolveAvatarSrc("/art/avatars/notionists/priya.svg", "dither")
+    ).toBe("/art/avatars/dither/priya.svg");
+    expect(
+      avatarAccentColor(avatarPersonId("/art/avatars/personas/rosa.svg"))
+    ).toBe("#c97b84");
     expect(avatarPersonId("/art/avatars/pixel-art/marcus.svg?v=2")).toBe(
       "marcus"
     );
